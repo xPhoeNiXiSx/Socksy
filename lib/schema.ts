@@ -37,4 +37,19 @@ export const SCHEMA_STATEMENTS: string[] = [
      guest_name text not null check (length(btrim(guest_name)) > 0),
      created_at timestamptz not null default now()
    )`,
+
+  // Les cadeaux que le propriétaire a achetés pour les autres. Page privée :
+  // rien ici n'est jamais montré aux invités.
+  `create table if not exists purchases (
+     id          uuid primary key default gen_random_uuid(),
+     -- Pour qui : un prénom libre, qui sert aussi à regrouper la page.
+     recipient   text not null check (length(btrim(recipient)) > 0),
+     title       text not null check (length(btrim(title)) > 0),
+     link        text,
+     -- Prix payé, en centimes d'euro.
+     price_cents integer check (price_cents >= 0),
+     note        text,
+     image_url   text,
+     created_at  timestamptz not null default now()
+   )`,
 ];

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { formatEurosInput } from "@/lib/money";
 import type { Wish } from "@/lib/wishes";
 
 import { addWishAction, updateWishAction, type WishFormState } from "./actions";
 import { shrinkPhoto } from "./shrink";
 
 /** Réduit la photo choisie, s'il y en a une, avant l'envoi au serveur. */
-function withShrunkPhoto(
+export function withShrunkPhoto(
   send: (state: WishFormState, formData: FormData) => Promise<WishFormState>,
 ) {
   return async (state: WishFormState, formData: FormData): Promise<WishFormState> => {
@@ -27,14 +28,6 @@ function withShrunkPhoto(
 
 const submitNew = withShrunkPhoto(addWishAction);
 const submitEdit = withShrunkPhoto(updateWishAction);
-
-/** Euros affichés dans le champ prix, sans symbole : « 49,90 ». */
-function priceField(cents: number | null): string {
-  if (cents === null) return "";
-  const euros = Math.floor(cents / 100);
-  const rest = cents % 100;
-  return rest === 0 ? String(euros) : `${euros},${String(rest).padStart(2, "0")}`;
-}
 
 /** Les champs d'une envie, communs à l'ajout et à la modification. */
 function WishFields({ wish, uploads }: { wish?: Wish; uploads: boolean }) {
@@ -56,7 +49,7 @@ function WishFields({ wish, uploads }: { wish?: Wish; uploads: boolean }) {
           name="price"
           inputMode="decimal"
           placeholder="49,90"
-          defaultValue={priceField(wish?.priceCents ?? null)}
+          defaultValue={formatEurosInput(wish?.priceCents ?? null)}
         />
       </label>
       <label>

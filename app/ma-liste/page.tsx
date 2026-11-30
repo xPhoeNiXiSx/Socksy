@@ -61,6 +61,10 @@ export default async function MyListPage() {
         </ul>
       )}
 
+      <Link href="/ma-liste/achats" className="btn sun block">
+        Mes achats pour la famille
+      </Link>
+
       <div className="footer" style={{ gap: 16 }}>
         <Link href="/" className="link-btn">
           Voir ma liste

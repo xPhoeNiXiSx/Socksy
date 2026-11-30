@@ -1,0 +1,66 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { isOwner } from "@/lib/auth";
+import { forgetImage, readGiftFields, text } from "@/lib/gift-form";
+import {
+  createPurchase,
+  deletePurchase,
+  updatePurchase,
+  type PurchaseInput,
+} from "@/lib/purchases";
+
+export type PurchaseFormState = { error?: string; ok?: number };
+
+/** Page privée : chaque action vérifie la session elle-même, en plus du proxy. */
+async function requireOwner(): Promise<void> {
+  if (!(await isOwner())) redirect("/login?next=/ma-liste/achats");
+}
+
+async function readPurchase(formData: FormData): Promise<PurchaseInput | { error: string }> {
+  const recipient = text(formData, "recipient").slice(0, 40);
+  if (!recipient) return { error: "Pour qui est ce cadeau ?" };
+
+  const fields = await readGiftFields(formData, "achats");
+  if ("error" in fields) return fields;
+  return { ...fields, recipient };
+}
+
+export async function addPurchaseAction(
+  state: PurchaseFormState,
+  formData: FormData,
+): Promise<PurchaseFormState> {
+  await requireOwner();
+
+  const purchase = await readPurchase(formData);
+  if ("error" in purchase) return { ...state, error: purchase.error };
+
+  await createPurchase(purchase);
+  revalidatePath("/ma-liste/achats", "layout");
+  return { ok: (state.ok ?? 0) + 1 };
+}
+
+export async function updatePurchaseAction(
+  state: PurchaseFormState,
+  formData: FormData,
+): Promise<PurchaseFormState> {
+  await requireOwner();
+
+  const purchase = await readPurchase(formData);
+  if ("error" in purchase) return { ...state, error: purchase.error };
+
+  const result = await updatePurchase(text(formData, "id"), purchase);
+  if (result) await forgetImage(result.previousImageUrl, purchase.imageUrl);
+
+  revalidatePath("/ma-liste/achats", "layout");
+  redirect("/ma-liste/achats");
+}
+
+export async function deletePurchaseAction(formData: FormData): Promise<void> {
+  await requireOwner();
+  const id = text(formData, "id");
+  if (id) await forgetImage(await deletePurchase(id), null);
+  revalidatePath("/ma-liste/achats", "layout");
+}

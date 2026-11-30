@@ -1,0 +1,126 @@
+import type { GiftFields } from "@/lib/gift-form";
+import { query } from "@/lib/db";
+
+/** Un cadeau acheté pour quelqu'un de la famille. */
+export type Purchase = GiftFields & { id: string; recipient: string };
+
+export type PurchaseInput = Omit<Purchase, "id">;
+
+/** Les cadeaux d'une même personne, et ce qu'ils ont coûté. */
+export type RecipientGroup = {
+  recipient: string;
+  purchases: Purchase[];
+  totalCents: number;
+};
+
+type PurchaseRow = {
+  id: string;
+  recipient: string;
+  title: string;
+  link: string | null;
+  price_cents: number | null;
+  note: string | null;
+  image_url: string | null;
+};
+
+const COLUMNS = "id, recipient, title, link, price_cents, note, image_url";
+
+function toPurchase(row: PurchaseRow): Purchase {
+  return {
+    id: row.id,
+    recipient: row.recipient,
+    title: row.title,
+    link: row.link,
+    priceCents: row.price_cents,
+    note: row.note,
+    imageUrl: row.image_url,
+  };
+}
+
+export async function listPurchases(): Promise<Purchase[]> {
+  const rows = await query<PurchaseRow>(
+    `select ${COLUMNS} from purchases order by created_at, id`,
+  );
+  return rows.map(toPurchase);
+}
+
+export async function getPurchase(id: string): Promise<Purchase | null> {
+  const rows = await query<PurchaseRow>(`select ${COLUMNS} from purchases where id = $1`, [id]);
+  return rows[0] ? toPurchase(rows[0]) : null;
+}
+
+export async function createPurchase(input: PurchaseInput): Promise<Purchase> {
+  const [row] = await query<PurchaseRow>(
+    `insert into purchases (recipient, title, link, price_cents, note, image_url)
+     values ($1, $2, $3, $4, $5, $6)
+     returning ${COLUMNS}`,
+    [
+      input.recipient.trim(),
+      input.title.trim(),
+      input.link,
+      input.priceCents,
+      input.note,
+      input.imageUrl,
+    ],
+  );
+  return toPurchase(row);
+}
+
+/**
+ * Remplace le contenu d'un achat. Renvoie l'adresse de la photo d'avant,
+ * pour la ranger si elle a changé ; `undefined` si l'achat n'existe plus.
+ */
+export async function updatePurchase(
+  id: string,
+  input: PurchaseInput,
+): Promise<{ previousImageUrl: string | null } | undefined> {
+  const rows = await query<{ previous_image_url: string | null }>(
+    `update purchases p
+        set recipient = $2, title = $3, link = $4, price_cents = $5, note = $6, image_url = $7
+       from (select id, image_url from purchases where id = $1) before
+      where p.id = before.id
+      returning before.image_url as previous_image_url`,
+    [
+      id,
+      input.recipient.trim(),
+      input.title.trim(),
+      input.link,
+      input.priceCents,
+      input.note,
+      input.imageUrl,
+    ],
+  );
+  return rows[0] ? { previousImageUrl: rows[0].previous_image_url } : undefined;
+}
+
+/** Supprime l'achat et renvoie l'adresse de sa photo, pour la ranger aussi. */
+export async function deletePurchase(id: string): Promise<string | null> {
+  const rows = await query<{ image_url: string | null }>(
+    `delete from purchases where id = $1 returning image_url`,
+    [id],
+  );
+  return rows[0]?.image_url ?? null;
+}
+
+/** Le prénom ramené à sa forme comparable : « maman » et « Maman » vont ensemble. */
+function recipientKey(name: string): string {
+  return name.trim().toLocaleLowerCase("fr").replace(/\s+/g, " ");
+}
+
+/**
+ * Regroupe les achats par personne, dans l'ordre alphabétique. Le prénom
+ * affiché est celui du premier achat saisi pour cette personne.
+ */
+export function groupByRecipient(purchases: Purchase[]): RecipientGroup[] {
+  const groups = new Map<string, RecipientGroup>();
+  for (const purchase of purchases) {
+    const key = recipientKey(purchase.recipient);
+    const group = groups.get(key) ?? { recipient: purchase.recipient.trim(), purchases: [], totalCents: 0 };
+    group.purchases.push(purchase);
+    group.totalCents += purchase.priceCents ?? 0;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) =>
+    a.recipient.localeCompare(b.recipient, "fr", { sensitivity: "base" }),
+  );
+}

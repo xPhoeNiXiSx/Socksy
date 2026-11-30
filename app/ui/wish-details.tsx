@@ -1,10 +1,11 @@
 import Link from "next/link";
 
 import { formatCents } from "@/lib/money";
+import type { GiftFields } from "@/lib/gift-form";
 import type { Wish } from "@/lib/wishes";
 
 /** « 59,00 € · Taille M » : le prix et la note, quand il y en a. */
-export function wishMeta(wish: Wish): string {
+export function wishMeta(wish: Pick<GiftFields, "priceCents" | "note">): string {
   return [wish.priceCents !== null ? formatCents(wish.priceCents) : null, wish.note]
     .filter(Boolean)
     .join(" · ");

@@ -444,6 +444,48 @@ details.panel > summary {
   gap: 10px;
 }
 
+/* --- Mes achats ---------------------------------------------------------- */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
+}
+
+.group-meta {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.total {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 14px 16px;
+  background: var(--sun);
+  border: var(--stroke);
+  border-radius: var(--radius);
+  box-shadow: var(--pop);
+  font-weight: 700;
+}
+
+.total strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+}
+
 .footer {
   display: flex;
   justify-content: center;

@@ -13,7 +13,15 @@ import { PGlite } from "@electric-sql/pglite";
 import { daysUntilChristmas } from "../lib/countdown";
 import { setQueryRunner } from "../lib/db";
 import { extractImage, isStoredImage } from "../lib/images";
-import { formatCents, parseEuros } from "../lib/money";
+import { formatCents, formatEurosInput, parseEuros } from "../lib/money";
+import {
+  createPurchase,
+  deletePurchase,
+  getPurchase,
+  groupByRecipient,
+  listPurchases,
+  updatePurchase,
+} from "../lib/purchases";
 import { SCHEMA_STATEMENTS } from "../lib/schema";
 import { newToken, safeEquals, verifyToken } from "../lib/session";
 import {
@@ -175,6 +183,44 @@ async function main() {
   assert.equal(isStoredImage("https://abc.public.blob.vercel-storage.com/envies/x.jpg"), true);
   assert.equal(isStoredImage("https://exemple.fr/pull.jpg"), false);
 
+  // --- Mes achats ------------------------------------------------------------
+  const gift = (recipient: string, title: string, priceCents: number | null) => ({
+    recipient, title, link: null, priceCents, note: null, imageUrl: null,
+  });
+  const pullMaman = await createPurchase(gift(" Maman ", "Pull", 5900));
+  await createPurchase(gift("Léa", "Puzzle", 3000));
+  await createPurchase(gift("maman", "Bougie", 2600));
+  await createPurchase(gift("Éric", "Livre", null));
+  assert.equal(pullMaman.recipient, "Maman");
+  await assert.rejects(createPurchase(gift(" ", "x", null)));
+  await assert.rejects(createPurchase(gift("x", "x", -1)));
+
+  // Regroupés par personne, sans tenir compte de la casse, par ordre alphabétique.
+  assert.deepEqual(
+    groupByRecipient(await listPurchases()).map((g) => [
+      g.recipient,
+      g.purchases.map((p) => p.title),
+      g.totalCents,
+    ]),
+    [
+      ["Éric", ["Livre"], 0],
+      ["Léa", ["Puzzle"], 3000],
+      ["Maman", ["Pull", "Bougie"], 8500],
+    ],
+  );
+
+  assert.deepEqual(
+    await updatePurchase(pullMaman.id, { ...gift("Maman", "Pull bleu", 6100), imageUrl: "https://exemple.fr/p.jpg" }),
+    { previousImageUrl: null },
+  );
+  assert.equal((await getPurchase(pullMaman.id))?.title, "Pull bleu");
+  assert.equal(await deletePurchase(pullMaman.id), "https://exemple.fr/p.jpg");
+  assert.equal(await getPurchase(pullMaman.id), null);
+  assert.equal(await updatePurchase(pullMaman.id, gift("x", "x", null)), undefined);
+
+  // Les achats n'apparaissent jamais dans la liste d'envies.
+  assert.equal((await listWishesForGuest(null)).some((w) => w.title === "Puzzle"), false);
+
   // --- Montants, liens, compte à rebours ------------------------------------
   assert.equal(parseEuros("24,90"), 2490);
   assert.equal(parseEuros("12 €"), 1200);
@@ -183,6 +229,10 @@ async function main() {
   assert.equal(parseEuros("abc"), undefined);
   assert.equal(parseEuros("1,234"), undefined);
   assert.match(formatCents(2490), /24,90/);
+  assert.equal(formatEurosInput(4990), "49,90");
+  assert.equal(formatEurosInput(1200), "12");
+  assert.equal(formatEurosInput(5), "0,05");
+  assert.equal(formatEurosInput(null), "");
 
   assert.equal(normalizeLink("exemple.fr"), "https://exemple.fr/");
   assert.equal(normalizeLink(""), null);

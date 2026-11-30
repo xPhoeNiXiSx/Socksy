@@ -1,0 +1,103 @@
+import Link from "next/link";
+
+import { isUploadConfigured } from "@/lib/images";
+import { formatCents } from "@/lib/money";
+import { groupByRecipient, listPurchases } from "@/lib/purchases";
+
+import { Hero } from "../../ui/hero";
+import { SetupScreen, missingConfig } from "../../ui/setup";
+import { Submit } from "../../ui/submit";
+import { TopBar } from "../../ui/topbar";
+import { wishMeta } from "../../ui/wish-details";
+import { deletePurchaseAction } from "./actions";
+import { PurchaseForm } from "./purchase-form";
+
+export const dynamic = "force-dynamic";
+
+function giftCount(count: number): string {
+  return count > 1 ? `${count} cadeaux` : "1 cadeau";
+}
+
+export default async function PurchasesPage() {
+  const missing = missingConfig();
+  if (missing.length > 0) return <SetupScreen missing={missing} />;
+
+  // Le proxy a déjà vérifié la session avant d'arriver ici.
+  const purchases = await listPurchases();
+  const groups = groupByRecipient(purchases);
+  const totalCents = groups.reduce((sum, group) => sum + group.totalCents, 0);
+
+  return (
+    <main className="page">
+      <TopBar />
+      <Link href="/ma-liste" className="back">
+        ← Ma liste
+      </Link>
+      <Hero kicker="Ce que j'offre" title="Mes achats" />
+      <p className="lead">Visible par toi seul : personne d&apos;autre n&apos;a accès à cette page.</p>
+
+      <PurchaseForm recipients={groups.map((group) => group.recipient)} uploads={isUploadConfigured()} />
+
+      {groups.length === 0 ? (
+        <p className="empty">Aucun achat pour l&apos;instant.</p>
+      ) : (
+        groups.map((group) => (
+          <section key={group.recipient} className="group">
+            <h2 className="group-title">
+              {group.recipient}
+              <span className="group-meta">
+                {giftCount(group.purchases.length)}
+                {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}
+              </span>
+            </h2>
+            <ul className="cards">
+              {group.purchases.map((purchase) => {
+                const meta = wishMeta(purchase);
+                return (
+                  <li key={purchase.id} className="card">
+                    {purchase.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="card-thumb"
+                        src={purchase.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : null}
+                    <div className="card-body">
+                      <span className="card-title">{purchase.title}</span>
+                      {meta ? <span className="card-meta">{meta}</span> : null}
+                      {purchase.link ? (
+                        <a className="card-meta" href={purchase.link} target="_blank" rel="noopener noreferrer">
+                          Voir le lien
+                        </a>
+                      ) : null}
+                    </div>
+                    <div className="card-actions">
+                      <Link href={`/ma-liste/achats/modifier/${purchase.id}`} className="link-btn">
+                        Modifier
+                      </Link>
+                      <form action={deletePurchaseAction}>
+                        <input type="hidden" name="id" value={purchase.id} />
+                        <Submit className="link-btn danger" pending="…">
+                          Retirer
+                        </Submit>
+                      </form>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      )}
+
+      {totalCents > 0 ? (
+        <p className="total">
+          Total <strong>{formatCents(totalCents)}</strong>
+        </p>
+      ) : null}
+    </main>
+  );
+}
