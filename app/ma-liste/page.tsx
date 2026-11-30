@@ -1,10 +1,11 @@
 import Link from "next/link";
 
-import { listWishes } from "@/lib/wishes";
+import { listWishes, parseWishSort, sortWishes } from "@/lib/wishes";
 
 import { ListHero } from "../ui/list-hero";
 import { siteOrigin } from "../ui/origin";
 import { SetupScreen, missingConfig } from "../ui/setup";
+import { SortBar } from "../ui/sort-bar";
 import { Submit } from "../ui/submit";
 import { TopBar } from "../ui/topbar";
 import { WishDetails } from "../ui/wish-details";
@@ -14,12 +15,19 @@ import { WishForm } from "./wish-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function MyListPage() {
+export default async function MyListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tri?: string | string[] }>;
+}) {
   const missing = missingConfig();
   if (missing.length > 0) return <SetupScreen missing={missing} />;
 
+  const sort = parseWishSort((await searchParams).tri);
+
   // Le proxy a déjà vérifié la session avant d'arriver ici.
-  const [wishes, origin] = await Promise.all([listWishes(), siteOrigin()]);
+  const [allWishes, origin] = await Promise.all([listWishes(), siteOrigin()]);
+  const wishes = sortWishes(allWishes, sort);
 
   return (
     <main className="page">
@@ -36,6 +44,8 @@ export default async function MyListPage() {
       </section>
 
       <WishForm />
+
+      {wishes.length > 1 ? <SortBar path="/ma-liste" current={sort} /> : null}
 
       {wishes.length === 0 ? (
         <p className="empty">Ta liste est vide. Ajoute ta première envie !</p>

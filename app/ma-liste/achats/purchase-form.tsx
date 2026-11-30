@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { formatEurosInput } from "@/lib/money";
 import type { Purchase } from "@/lib/purchases";
 
+import { Chevron } from "../../ui/chevron";
 import { ImageAddressInput, LinkInput, PhotoPicker } from "../gift-inputs";
 import { withShrunkPhoto } from "../wish-form";
 import {
@@ -86,7 +87,10 @@ export function PurchaseForm({ recipients }: { recipients: string[] }) {
 
   return (
     <details className="panel" open={state.ok === undefined ? undefined : true}>
-      <summary>+ Ajouter un achat</summary>
+      <summary>
+        <span>+ Ajouter un achat</span>
+        <Chevron />
+      </summary>
       {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
       <form key={state.ok ?? 0} action={action} className="form">
         <PurchaseFields recipients={recipients} />

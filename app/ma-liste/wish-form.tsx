@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { formatEurosInput } from "@/lib/money";
 import type { Wish } from "@/lib/wishes";
 
+import { Chevron } from "../ui/chevron";
 import { ImageAddressInput, LinkInput, PhotoPicker } from "./gift-inputs";
 import { addWishAction, updateWishAction, type WishFormState } from "./actions";
 import { shrinkPhoto } from "./shrink";
@@ -75,7 +76,10 @@ export function WishForm() {
 
   return (
     <details className="panel" open={state.ok === undefined ? undefined : true}>
-      <summary>+ Ajouter une envie</summary>
+      <summary>
+        <span>+ Ajouter une envie</span>
+        <Chevron />
+      </summary>
       {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
       <form key={state.ok ?? 0} action={action} className="form">
         <WishFields />

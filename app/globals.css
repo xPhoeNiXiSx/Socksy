@@ -253,6 +253,38 @@ h2 {
   white-space: nowrap;
 }
 
+.sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sort-label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.sort-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.sort-chip.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .empty {
   border: 2.5px dashed var(--taken-border);
   border-radius: var(--radius);
@@ -439,9 +471,44 @@ details.more > label {
   margin-top: 8px;
 }
 
+/* En-tête d'un panneau repliable : toute la largeur est cliquable, le texte
+   centré verticalement, le chevron calé à droite. Le marqueur du
+   navigateur est masqué (deux syntaxes : standard et WebKit). */
+details.panel {
+  padding: 0;
+  gap: 0;
+}
+
 details.panel > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  font-size: 16px;
   font-weight: 700;
+  line-height: 1.2;
+  list-style: none;
   cursor: pointer;
+}
+
+details.panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Le contenu ouvert reprend les marges que le panneau n'a plus. */
+details.panel > :not(summary) {
+  margin: 4px 16px 16px;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary .chevron {
+  transform: rotate(180deg);
 }
 
 .share {

@@ -154,6 +154,31 @@ export async function cancelReservation(wishId: string, guestId: string): Promis
   ]);
 }
 
+/** Ordres de tri de la liste : celui d'ajout, ou le prix croissant. */
+export const WISH_SORTS = ["defaut", "prix"] as const;
+export type WishSort = (typeof WISH_SORTS)[number];
+
+/** Lit le tri demandé dans l'adresse ; tout le reste vaut l'ordre par défaut. */
+export function parseWishSort(value: string | string[] | undefined): WishSort {
+  return value === "prix" ? "prix" : "defaut";
+}
+
+/**
+ * Trie les envies sans toucher au tableau reçu. Au prix croissant, les envies
+ * sans prix passent à la fin, dans leur ordre d'ajout.
+ */
+export function sortWishes<T extends Wish>(wishes: T[], sort: WishSort): T[] {
+  if (sort === "defaut") return wishes;
+  return wishes
+    .map((wish, index) => ({ wish, index }))
+    .sort((a, b) => {
+      const pa = a.wish.priceCents ?? Number.POSITIVE_INFINITY;
+      const pb = b.wish.priceCents ?? Number.POSITIVE_INFINITY;
+      return pa === pb ? a.index - b.index : pa - pb;
+    })
+    .map(({ wish }) => wish);
+}
+
 /** N'accepte que les liens http(s), pour ne jamais rendre un `javascript:`. */
 export function normalizeLink(input: string): string | null | undefined {
   const trimmed = input.trim();

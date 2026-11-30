@@ -2,25 +2,32 @@ import Link from "next/link";
 
 import { isOwner } from "@/lib/auth";
 import { currentGuest } from "@/lib/guest";
-import { listWishes, listWishesForGuest } from "@/lib/wishes";
+import { listWishes, listWishesForGuest, parseWishSort, sortWishes } from "@/lib/wishes";
 
 import { cancelAction, reserveAction, setGuestNameAction } from "./actions";
 import { ListHero } from "./ui/list-hero";
 import { SetupScreen, missingConfig } from "./ui/setup";
+import { SortBar } from "./ui/sort-bar";
 import { Submit } from "./ui/submit";
 import { TopBar } from "./ui/topbar";
 import { WishDetails } from "./ui/wish-details";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tri?: string | string[] }>;
+}) {
   const missing = missingConfig();
   if (missing.length > 0) return <SetupScreen missing={missing} />;
+
+  const sort = parseWishSort((await searchParams).tri);
 
   // Le propriétaire voit sa liste telle quelle : les réservations ne sont
   // même pas lues.
   if (await isOwner()) {
-    const wishes = await listWishes();
+    const wishes = sortWishes(await listWishes(), sort);
     return (
       <main className="page">
         <TopBar />
@@ -29,6 +36,7 @@ export default async function HomePage() {
           C&apos;est ta liste telle que les invités la voient — sans les
           réservations, pour garder la surprise.
         </p>
+        {wishes.length > 1 ? <SortBar path="/" current={sort} /> : null}
         <ul className="cards">
           {wishes.map((wish) => (
             <li key={wish.id} className="card">
@@ -44,7 +52,7 @@ export default async function HomePage() {
   }
 
   const guest = await currentGuest();
-  const wishes = await listWishesForGuest(guest?.id ?? null);
+  const wishes = sortWishes(await listWishesForGuest(guest?.id ?? null), sort);
   const known = Boolean(guest?.name);
 
   return (
@@ -75,6 +83,8 @@ export default async function HomePage() {
           </div>
         </form>
       )}
+
+      {wishes.length > 1 ? <SortBar path="/" current={sort} /> : null}
 
       {wishes.length === 0 ? (
         <p className="empty">La liste est encore vide.</p>

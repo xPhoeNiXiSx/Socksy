@@ -39,7 +39,9 @@ import {
   listWishes,
   listWishesForGuest,
   normalizeLink,
+  parseWishSort,
   reserveWish,
+  sortWishes,
 } from "../lib/wishes";
 
 async function main() {
@@ -247,6 +249,18 @@ async function main() {
 
   // Les achats n'apparaissent jamais dans la liste d'envies.
   assert.equal((await listWishesForGuest(null)).some((w) => w.title === "Puzzle"), false);
+
+  // --- Tri ------------------------------------------------------------------
+  const w = (title: string, priceCents: number | null) => ({
+    id: title, title, link: null, priceCents, note: null, imageUrl: null,
+  });
+  const mixed = [w("a", 3000), w("b", null), w("c", 1200), w("d", 3000), w("e", null)];
+  assert.deepEqual(sortWishes(mixed, "prix").map((x) => x.title), ["c", "a", "d", "b", "e"]);
+  assert.deepEqual(sortWishes(mixed, "defaut").map((x) => x.title), ["a", "b", "c", "d", "e"]);
+  assert.deepEqual(mixed.map((x) => x.title), ["a", "b", "c", "d", "e"]); // intact
+  assert.equal(parseWishSort("prix"), "prix");
+  assert.equal(parseWishSort(undefined), "defaut");
+  assert.equal(parseWishSort(["prix", "x"]), "defaut");
 
   // --- Montants, liens, compte à rebours ------------------------------------
   assert.equal(parseEuros("24,90"), 2490);
