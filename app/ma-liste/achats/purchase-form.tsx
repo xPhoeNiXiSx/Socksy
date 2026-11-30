@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { formatEurosInput } from "@/lib/money";
 import type { Purchase } from "@/lib/purchases";
 
+import { ImageAddressInput, LinkInput, PhotoPicker } from "../gift-inputs";
 import { withShrunkPhoto } from "../wish-form";
 import {
   addPurchaseAction,
@@ -20,11 +21,9 @@ const submitEdit = withShrunkPhoto(updatePurchaseAction);
 function PurchaseFields({
   purchase,
   recipients,
-  uploads,
 }: {
   purchase?: Purchase;
   recipients: string[];
-  uploads: boolean;
 }) {
   return (
     <>
@@ -56,6 +55,8 @@ function PurchaseFields({
           defaultValue={purchase?.title}
         />
       </label>
+      <LinkInput defaultValue={purchase?.link} />
+      <PhotoPicker current={purchase?.imageUrl} />
       <label>
         Prix payé (facultatif)
         <input
@@ -66,28 +67,6 @@ function PurchaseFields({
         />
       </label>
       <label>
-        Lien (facultatif)
-        <input name="link" inputMode="url" placeholder="https://…" defaultValue={purchase?.link ?? ""} />
-        <span className="hint">La photo du produit est récupérée depuis le lien.</span>
-      </label>
-      <label>
-        Adresse d&apos;une image (facultatif)
-        <input
-          name="imageUrl"
-          inputMode="url"
-          placeholder="https://…/photo.jpg"
-          defaultValue={purchase?.imageUrl ?? ""}
-        />
-        <span className="hint">Remplace celle du lien.</span>
-      </label>
-      {uploads ? (
-        <label>
-          Ta photo (facultatif)
-          <input type="file" name="photo" accept="image/*" />
-          <span className="hint">Remplace toutes les autres.</span>
-        </label>
-      ) : null}
-      <label>
         Note (facultatif)
         <textarea
           name="note"
@@ -97,11 +76,12 @@ function PurchaseFields({
           defaultValue={purchase?.note ?? ""}
         />
       </label>
+      <ImageAddressInput defaultValue={purchase?.imageUrl} />
     </>
   );
 }
 
-export function PurchaseForm({ recipients, uploads }: { recipients: string[]; uploads: boolean }) {
+export function PurchaseForm({ recipients }: { recipients: string[] }) {
   const [state, action, pending] = useActionState<PurchaseFormState, FormData>(submitNew, {});
 
   return (
@@ -109,7 +89,7 @@ export function PurchaseForm({ recipients, uploads }: { recipients: string[]; up
       <summary>+ Ajouter un achat</summary>
       {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
       <form key={state.ok ?? 0} action={action} className="form">
-        <PurchaseFields recipients={recipients} uploads={uploads} />
+        <PurchaseFields recipients={recipients} />
         {state.error ? <p className="error">{state.error}</p> : null}
         <button type="submit" className="btn block" disabled={pending}>
           {pending ? "Ajout…" : "Ajouter"}
@@ -122,18 +102,16 @@ export function PurchaseForm({ recipients, uploads }: { recipients: string[]; up
 export function EditPurchaseForm({
   purchase,
   recipients,
-  uploads,
 }: {
   purchase: Purchase;
   recipients: string[];
-  uploads: boolean;
 }) {
   const [state, action, pending] = useActionState<PurchaseFormState, FormData>(submitEdit, {});
 
   return (
     <form action={action} className="panel form">
       <input type="hidden" name="id" value={purchase.id} />
-      <PurchaseFields purchase={purchase} recipients={recipients} uploads={uploads} />
+      <PurchaseFields purchase={purchase} recipients={recipients} />
       {state.error ? <p className="error">{state.error}</p> : null}
       <button type="submit" className="btn block" disabled={pending}>
         {pending ? "Enregistrement…" : "Enregistrer"}

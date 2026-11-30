@@ -23,7 +23,7 @@ export async function addWishAction(
 ): Promise<WishFormState> {
   await requireOwner();
 
-  const wish = await readGiftFields(formData, "envies");
+  const wish = await readGiftFields(formData);
   if ("error" in wish) return { ...state, error: wish.error };
 
   await createWish(wish);
@@ -38,7 +38,7 @@ export async function updateWishAction(
 ): Promise<WishFormState> {
   await requireOwner();
 
-  const wish = await readGiftFields(formData, "envies");
+  const wish = await readGiftFields(formData);
   if ("error" in wish) return { ...state, error: wish.error };
 
   const result = await updateWish(text(formData, "id"), wish);

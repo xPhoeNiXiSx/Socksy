@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { isUploadConfigured } from "@/lib/images";
 import { getWish } from "@/lib/wishes";
 
 import { Hero } from "../../../ui/hero";
@@ -34,7 +33,7 @@ export default async function EditWishPage({
         // eslint-disable-next-line @next/next/no-img-element
         <img className="wish-photo" src={wish.imageUrl} alt="" referrerPolicy="no-referrer" />
       ) : null}
-      <EditWishForm wish={wish} uploads={isUploadConfigured()} />
+      <EditWishForm wish={wish} />
     </main>
   );
 }

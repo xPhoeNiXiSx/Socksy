@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { isUploadConfigured } from "@/lib/images";
 import { getPurchase, groupByRecipient, listPurchases } from "@/lib/purchases";
 
 import { Hero } from "../../../../ui/hero";
@@ -35,7 +34,7 @@ export default async function EditPurchasePage({
         // eslint-disable-next-line @next/next/no-img-element
         <img className="wish-photo" src={purchase.imageUrl} alt="" referrerPolicy="no-referrer" />
       ) : null}
-      <EditPurchaseForm purchase={purchase} recipients={recipients} uploads={isUploadConfigured()} />
+      <EditPurchaseForm purchase={purchase} recipients={recipients} />
     </main>
   );
 }

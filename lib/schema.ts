@@ -52,4 +52,32 @@ export const SCHEMA_STATEMENTS: string[] = [
      image_url   text,
      created_at  timestamptz not null default now()
    )`,
+
+  // Photos envoyées depuis l'application, stockées dans la base elle-même :
+  // rien d'autre à configurer. Le navigateur les réduit avant l'envoi
+  // (1200 px, JPEG), d'où des tailles de quelques centaines de Ko.
+  // Servies par la route /images/<id>.
+  `create table if not exists images (
+     id           uuid primary key default gen_random_uuid(),
+     content_type text not null,
+     -- En base64 : le pilote HTTP de Neon transporte du texte sans détour.
+     data         text not null,
+     created_at   timestamptz not null default now()
+   )`,
+
+  // Registre des ajouts de données faits depuis le code : chacun n'est joué
+  // qu'une fois, même si l'élément est supprimé ensuite dans l'application.
+  `create table if not exists data_migrations (
+     id         text primary key,
+     applied_at timestamptz not null default now()
+   )`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-11-30-achat-anais-livre-enigme')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, note)
+   select 'Anaïs', 'Livre énigme – Qui est le meurtrier ?', 1800, 'Acheté sur Amazon'
+     from first_run`,
 ];

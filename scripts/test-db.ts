@@ -12,7 +12,13 @@ import { PGlite } from "@electric-sql/pglite";
 
 import { daysUntilChristmas } from "../lib/countdown";
 import { setQueryRunner } from "../lib/db";
-import { extractImage, isStoredImage } from "../lib/images";
+import {
+  deleteStoredImage,
+  extractImage,
+  readStoredImage,
+  storeImage,
+  storedImageId,
+} from "../lib/images";
 import { formatCents, formatEurosInput, parseEuros } from "../lib/money";
 import {
   createPurchase,
@@ -180,10 +186,31 @@ async function main() {
   assert.equal(extractImage(`<link rel="image_src" href="//cdn.fr/old.png">`, page), "https://cdn.fr/old.png");
   assert.equal(extractImage(`<meta property="og:image" content="javascript:alert(1)">`, page), null);
   assert.equal(extractImage(`<html><head><title>Rien</title></head></html>`, page), null);
-  assert.equal(isStoredImage("https://abc.public.blob.vercel-storage.com/envies/x.jpg"), true);
-  assert.equal(isStoredImage("https://exemple.fr/pull.jpg"), false);
+
+  // --- Photos hébergées dans la base -----------------------------------------
+  const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x10, 0x80]);
+  const stored = await storeImage(new File([bytes], "photo.jpg", { type: "image/jpeg" }));
+  const storedId = storedImageId(stored);
+  assert.ok(storedId);
+  assert.equal(storedImageId("https://exemple.fr/images/x"), null);
+  assert.equal(storedImageId("/images/pas-un-uuid"), null);
+  const read = await readStoredImage(storedId);
+  assert.equal(read?.contentType, "image/jpeg");
+  assert.deepEqual(new Uint8Array(read?.bytes ?? []), bytes);
+  await deleteStoredImage("https://exemple.fr/pull.jpg"); // sans effet
+  await deleteStoredImage(stored);
+  assert.equal(await readStoredImage(storedId), null);
 
   // --- Mes achats ------------------------------------------------------------
+  // L'achat ajouté depuis le code n'est posé qu'une fois, même après suppression.
+  const seeded = await listPurchases();
+  assert.deepEqual(seeded.map((p) => [p.recipient, p.title, p.priceCents]), [
+    ["Anaïs", "Livre énigme – Qui est le meurtrier ?", 1800],
+  ]);
+  await deletePurchase(seeded[0].id);
+  for (const statement of SCHEMA_STATEMENTS) await db.query(statement);
+  assert.deepEqual(await listPurchases(), []);
+
   const gift = (recipient: string, title: string, priceCents: number | null) => ({
     recipient, title, link: null, priceCents, note: null, imageUrl: null,
   });

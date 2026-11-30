@@ -1,6 +1,10 @@
-import { del, put } from "@vercel/blob";
-
-import { fetchLinkImage, isStoredImage, isUploadConfigured } from "@/lib/images";
+import {
+  IMAGE_TYPES,
+  deleteStoredImage,
+  fetchLinkImage,
+  storeImage,
+  storedImageId,
+} from "@/lib/images";
 import { parseEuros } from "@/lib/money";
 import { normalizeLink } from "@/lib/wishes";
 
@@ -34,12 +38,9 @@ function photoOf(formData: FormData): File | null {
 /**
  * Lit et vérifie les champs d'un cadeau. La photo se choisit dans cet ordre :
  * celle qu'on envoie, puis l'adresse d'image collée, puis celle de la page
- * du lien. `folder` range les photos envoyées dans Vercel Blob.
+ * du lien.
  */
-export async function readGiftFields(
-  formData: FormData,
-  folder: string,
-): Promise<GiftFields | { error: string }> {
+export async function readGiftFields(formData: FormData): Promise<GiftFields | { error: string }> {
   const title = text(formData, "title");
   if (!title) return { error: "Donne un nom au cadeau." };
 
@@ -52,23 +53,20 @@ export async function readGiftFields(
   }
 
   const pastedImage = text(formData, "imageUrl");
-  const imageAddress = pastedImage ? normalizeLink(pastedImage) : null;
+  // Une photo déjà stockée garde son adresse interne telle quelle.
+  const imageAddress = !pastedImage
+    ? null
+    : storedImageId(pastedImage)
+      ? pastedImage
+      : normalizeLink(pastedImage);
   if (imageAddress === undefined) return { error: "L'adresse de l'image n'est pas valide." };
 
   const photo = photoOf(formData);
   let imageUrl: string | null;
   if (photo) {
-    if (!isUploadConfigured()) {
-      return { error: "L'envoi de photos n'est pas encore activé (Vercel Blob)." };
-    }
-    if (!photo.type.startsWith("image/")) return { error: "Ce fichier n'est pas une image." };
+    if (!IMAGE_TYPES.includes(photo.type)) return { error: "Ce fichier n'est pas une image." };
     if (photo.size > MAX_PHOTO_BYTES) return { error: "Cette photo est trop lourde." };
-
-    const blob = await put(`${folder}/${crypto.randomUUID()}.jpg`, photo, {
-      access: "public",
-      contentType: photo.type,
-    });
-    imageUrl = blob.url;
+    imageUrl = await storeImage(photo);
   } else if (imageAddress) {
     imageUrl = imageAddress;
   } else {
@@ -78,9 +76,9 @@ export async function readGiftFields(
   return { title, link, priceCents, note: text(formData, "note") || null, imageUrl };
 }
 
-/** Range une photo envoyée qui ne sert plus. Un échec ne bloque rien. */
+/** Supprime une photo envoyée qui ne sert plus. Un échec ne bloque rien. */
 export async function forgetImage(previous: string | null, current: string | null): Promise<void> {
-  if (previous && previous !== current && isStoredImage(previous) && isUploadConfigured()) {
-    await del(previous).catch(() => {});
+  if (previous && previous !== current) {
+    await deleteStoredImage(previous).catch(() => {});
   }
 }

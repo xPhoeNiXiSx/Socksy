@@ -1,3 +1,5 @@
+import { query } from "@/lib/db";
+
 /**
  * Photos des envies : celle de la page produit, ou celle qu'on envoie.
  *
@@ -105,16 +107,38 @@ export async function fetchLinkImage(link: string): Promise<string | null> {
   }
 }
 
-/** `true` si l'envoi de photos est possible (stockage Vercel Blob relié). */
-export function isUploadConfigured(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/** Adresse d'une photo stockée dans la base : `/images/<uuid>`. */
+const STORED_IMAGE = /^\/images\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+/** L'identifiant d'une photo stockée dans la base, ou `null` pour toute autre adresse. */
+export function storedImageId(url: string): string | null {
+  return STORED_IMAGE.exec(url)?.[1] ?? null;
 }
 
-/** Les photos envoyées vivent sur ce domaine : elles seules sont à supprimer. */
-export function isStoredImage(url: string): boolean {
-  try {
-    return new URL(url).hostname.endsWith(".blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
+/** Les seuls formats que la route des photos accepte de servir. */
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+export async function storeImage(file: File): Promise<string> {
+  const data = Buffer.from(await file.arrayBuffer()).toString("base64");
+  const [row] = await query<{ id: string }>(
+    `insert into images (content_type, data) values ($1, $2) returning id`,
+    [file.type, data],
+  );
+  return `/images/${row.id}`;
+}
+
+export async function readStoredImage(
+  id: string,
+): Promise<{ contentType: string; bytes: Buffer } | null> {
+  const [row] = await query<{ content_type: string; data: string }>(
+    `select content_type, data from images where id = $1`,
+    [id],
+  );
+  return row ? { contentType: row.content_type, bytes: Buffer.from(row.data, "base64") } : null;
+}
+
+/** Supprime une photo stockée dans la base ; sans effet sur une adresse externe. */
+export async function deleteStoredImage(url: string): Promise<void> {
+  const id = storedImageId(url);
+  if (id) await query(`delete from images where id = $1`, [id]);
 }

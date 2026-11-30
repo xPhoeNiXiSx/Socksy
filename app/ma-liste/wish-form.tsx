@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { formatEurosInput } from "@/lib/money";
 import type { Wish } from "@/lib/wishes";
 
+import { ImageAddressInput, LinkInput, PhotoPicker } from "./gift-inputs";
 import { addWishAction, updateWishAction, type WishFormState } from "./actions";
 import { shrinkPhoto } from "./shrink";
 
@@ -30,7 +31,7 @@ const submitNew = withShrunkPhoto(addWishAction);
 const submitEdit = withShrunkPhoto(updateWishAction);
 
 /** Les champs d'une envie, communs à l'ajout et à la modification. */
-function WishFields({ wish, uploads }: { wish?: Wish; uploads: boolean }) {
+function WishFields({ wish }: { wish?: Wish }) {
   return (
     <>
       <label>
@@ -43,6 +44,8 @@ function WishFields({ wish, uploads }: { wish?: Wish; uploads: boolean }) {
           defaultValue={wish?.title}
         />
       </label>
+      <LinkInput defaultValue={wish?.link} />
+      <PhotoPicker current={wish?.imageUrl} />
       <label>
         Prix indicatif (facultatif)
         <input
@@ -53,36 +56,6 @@ function WishFields({ wish, uploads }: { wish?: Wish; uploads: boolean }) {
         />
       </label>
       <label>
-        Lien (facultatif)
-        <input
-          name="link"
-          inputMode="url"
-          placeholder="https://…"
-          defaultValue={wish?.link ?? ""}
-        />
-        <span className="hint">La photo du produit est récupérée depuis le lien.</span>
-      </label>
-      <label>
-        Adresse d&apos;une image (facultatif)
-        <input
-          name="imageUrl"
-          inputMode="url"
-          placeholder="https://…/photo.jpg"
-          defaultValue={wish?.imageUrl ?? ""}
-        />
-        <span className="hint">
-          Appui long sur une image du web, « Copier l&apos;adresse de l&apos;image », puis
-          colle-la ici. Remplace celle du lien.
-        </span>
-      </label>
-      {uploads ? (
-        <label>
-          Ta photo (facultatif)
-          <input type="file" name="photo" accept="image/*" />
-          <span className="hint">Remplace toutes les autres.</span>
-        </label>
-      ) : null}
-      <label>
         Note (facultatif)
         <textarea
           name="note"
@@ -92,11 +65,12 @@ function WishFields({ wish, uploads }: { wish?: Wish; uploads: boolean }) {
           defaultValue={wish?.note ?? ""}
         />
       </label>
+      <ImageAddressInput defaultValue={wish?.imageUrl} />
     </>
   );
 }
 
-export function WishForm({ uploads }: { uploads: boolean }) {
+export function WishForm() {
   const [state, action, pending] = useActionState<WishFormState, FormData>(submitNew, {});
 
   return (
@@ -104,7 +78,7 @@ export function WishForm({ uploads }: { uploads: boolean }) {
       <summary>+ Ajouter une envie</summary>
       {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
       <form key={state.ok ?? 0} action={action} className="form">
-        <WishFields uploads={uploads} />
+        <WishFields />
         {state.error ? <p className="error">{state.error}</p> : null}
         <button type="submit" className="btn block" disabled={pending}>
           {pending ? "Ajout…" : "Ajouter à ma liste"}
@@ -114,16 +88,13 @@ export function WishForm({ uploads }: { uploads: boolean }) {
   );
 }
 
-export function EditWishForm({ wish, uploads }: { wish: Wish; uploads: boolean }) {
+export function EditWishForm({ wish }: { wish: Wish }) {
   const [state, action, pending] = useActionState<WishFormState, FormData>(submitEdit, {});
 
   return (
     <form action={action} className="panel form">
       <input type="hidden" name="id" value={wish.id} />
-      <WishFields wish={wish} uploads={uploads} />
-      <span className="hint">
-        Pour reprendre la photo du lien, vide l&apos;adresse de l&apos;image.
-      </span>
+      <WishFields wish={wish} />
       {state.error ? <p className="error">{state.error}</p> : null}
       <button type="submit" className="btn block" disabled={pending}>
         {pending ? "Enregistrement…" : "Enregistrer"}

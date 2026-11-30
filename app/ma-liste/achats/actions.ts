@@ -23,7 +23,7 @@ async function readPurchase(formData: FormData): Promise<PurchaseInput | { error
   const recipient = text(formData, "recipient").slice(0, 40);
   if (!recipient) return { error: "Pour qui est ce cadeau ?" };
 
-  const fields = await readGiftFields(formData, "achats");
+  const fields = await readGiftFields(formData);
   if ("error" in fields) return fields;
   return { ...fields, recipient };
 }

@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { isUploadConfigured } from "@/lib/images";
 import { formatCents } from "@/lib/money";
 import { groupByRecipient, listPurchases } from "@/lib/purchases";
 
@@ -36,7 +35,7 @@ export default async function PurchasesPage() {
       <Hero kicker="Ce que j'offre" title="Mes achats" />
       <p className="lead">Visible par toi seul : personne d&apos;autre n&apos;a accès à cette page.</p>
 
-      <PurchaseForm recipients={groups.map((group) => group.recipient)} uploads={isUploadConfigured()} />
+      <PurchaseForm recipients={groups.map((group) => group.recipient)} />
 
       {groups.length === 0 ? (
         <p className="empty">Aucun achat pour l&apos;instant.</p>

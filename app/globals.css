@@ -375,6 +375,70 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
+/* Les deux façons de donner une image à un cadeau : en avant, en grand. */
+.big-field {
+  font-size: 16px;
+}
+
+.big-field input {
+  font-size: 17px;
+  padding: 14px;
+  box-shadow: var(--pop);
+}
+
+.photo-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 16px;
+  border: 2.5px dashed var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: center;
+  cursor: pointer;
+}
+
+.photo-pick:focus-within {
+  outline: 3px solid var(--tomato);
+  outline-offset: 2px;
+}
+
+.photo-pick img {
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.photo-pick-label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+details.more > summary {
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details.more > label {
+  margin-top: 8px;
+}
+
 details.panel > summary {
   font-weight: 700;
   cursor: pointer;
