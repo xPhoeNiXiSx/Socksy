@@ -271,11 +271,13 @@ async function main() {
   assert.equal(parsePriority("1"), 1);
   assert.equal(parsePriority(""), 2);
   assert.equal(parsePriority("9"), 2);
-  assert.deepEqual(sortWishes(mixed, "defaut").map((x) => x.title), ["a", "b", "c", "d", "e"]);
+  assert.deepEqual(sortWishes(mixed, "ajout").map((x) => x.title), ["a", "b", "c", "d", "e"]);
   assert.deepEqual(mixed.map((x) => x.title), ["a", "b", "c", "d", "e"]); // intact
   assert.equal(parseWishSort("prix"), "prix");
-  assert.equal(parseWishSort(undefined), "defaut");
-  assert.equal(parseWishSort(["prix", "x"]), "defaut");
+  assert.equal(parseWishSort("ajout"), "ajout");
+  assert.equal(parseWishSort(undefined), "preference");
+  assert.equal(parseWishSort("defaut"), "preference");
+  assert.equal(parseWishSort(["prix", "x"]), "preference");
 
   // --- Montants, liens, compte à rebours ------------------------------------
   assert.equal(parseEuros("24,90"), 2490);

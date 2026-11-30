@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { WishSort } from "@/lib/wishes";
 
 const OPTIONS: { value: WishSort; label: string }[] = [
-  { value: "defaut", label: "Par défaut" },
   { value: "preference", label: "Préférence" },
+  { value: "ajout", label: "Ordre d'ajout" },
   { value: "prix", label: "Prix croissant" },
 ];
 
@@ -19,7 +19,7 @@ export function SortBar({ path, current }: { path: string; current: WishSort }) 
       {OPTIONS.map((option) => (
         <Link
           key={option.value}
-          href={option.value === "defaut" ? path : `${path}?tri=${option.value}`}
+          href={option.value === "preference" ? path : `${path}?tri=${option.value}`}
           className={option.value === current ? "sort-chip active" : "sort-chip"}
           aria-current={option.value === current ? "true" : undefined}
           scroll={false}
