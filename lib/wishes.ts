@@ -1,5 +1,26 @@
 import { query } from "@/lib/db";
 
+/** 3 = très envie, 2 = envie, 1 = si tu veux. */
+export type Priority = 1 | 2 | 3;
+
+export const PRIORITIES: { value: Priority; label: string }[] = [
+  { value: 3, label: "Très envie" },
+  { value: 2, label: "Envie" },
+  { value: 1, label: "Si tu veux" },
+];
+
+/** Le niveau par défaut d'une nouvelle envie, celui du milieu. */
+export const DEFAULT_PRIORITY: Priority = 2;
+
+/** Lit une priorité saisie ; tout le reste vaut le niveau par défaut. */
+export function parsePriority(value: string): Priority {
+  return value === "1" || value === "3" ? (Number(value) as Priority) : DEFAULT_PRIORITY;
+}
+
+export function priorityLabel(priority: Priority): string {
+  return PRIORITIES.find((p) => p.value === priority)?.label ?? "";
+}
+
 export type Wish = {
   id: string;
   title: string;
@@ -7,6 +28,7 @@ export type Wish = {
   priceCents: number | null;
   note: string | null;
   imageUrl: string | null;
+  priority: Priority;
 };
 
 export type WishInput = Omit<Wish, "id">;
@@ -25,9 +47,10 @@ type WishRow = {
   price_cents: number | null;
   note: string | null;
   image_url: string | null;
+  priority: number;
 };
 
-const WISH_COLUMNS = "w.id, w.title, w.link, w.price_cents, w.note, w.image_url";
+const WISH_COLUMNS = "w.id, w.title, w.link, w.price_cents, w.note, w.image_url, w.priority";
 
 function toWish(row: WishRow): Wish {
   return {
@@ -37,6 +60,7 @@ function toWish(row: WishRow): Wish {
     priceCents: row.price_cents,
     note: row.note,
     imageUrl: row.image_url,
+    priority: parsePriority(String(row.priority)),
   };
 }
 
@@ -94,10 +118,10 @@ export async function listWishesForGuest(
 
 export async function createWish(input: WishInput): Promise<Wish> {
   const [row] = await query<WishRow>(
-    `insert into wishes as w (title, link, price_cents, note, image_url)
-     values ($1, $2, $3, $4, $5)
+    `insert into wishes as w (title, link, price_cents, note, image_url, priority)
+     values ($1, $2, $3, $4, $5, $6)
      returning ${WISH_COLUMNS}`,
-    [input.title.trim(), input.link, input.priceCents, input.note, input.imageUrl],
+    [input.title.trim(), input.link, input.priceCents, input.note, input.imageUrl, input.priority],
   );
   return toWish(row);
 }
@@ -112,11 +136,19 @@ export async function updateWish(
 ): Promise<{ previousImageUrl: string | null } | undefined> {
   const rows = await query<{ previous_image_url: string | null }>(
     `update wishes w
-        set title = $2, link = $3, price_cents = $4, note = $5, image_url = $6
+        set title = $2, link = $3, price_cents = $4, note = $5, image_url = $6, priority = $7
        from (select id, image_url from wishes where id = $1) before
       where w.id = before.id
       returning before.image_url as previous_image_url`,
-    [id, input.title.trim(), input.link, input.priceCents, input.note, input.imageUrl],
+    [
+      id,
+      input.title.trim(),
+      input.link,
+      input.priceCents,
+      input.note,
+      input.imageUrl,
+      input.priority,
+    ],
   );
   return rows[0] ? { previousImageUrl: rows[0].previous_image_url } : undefined;
 }
@@ -154,27 +186,30 @@ export async function cancelReservation(wishId: string, guestId: string): Promis
   ]);
 }
 
-/** Ordres de tri de la liste : celui d'ajout, ou le prix croissant. */
-export const WISH_SORTS = ["defaut", "prix"] as const;
+/** Ordres de tri de la liste : celui d'ajout, la préférence, ou le prix croissant. */
+export const WISH_SORTS = ["defaut", "preference", "prix"] as const;
 export type WishSort = (typeof WISH_SORTS)[number];
 
 /** Lit le tri demandé dans l'adresse ; tout le reste vaut l'ordre par défaut. */
 export function parseWishSort(value: string | string[] | undefined): WishSort {
-  return value === "prix" ? "prix" : "defaut";
+  return value === "prix" || value === "preference" ? value : "defaut";
 }
 
 /**
- * Trie les envies sans toucher au tableau reçu. Au prix croissant, les envies
- * sans prix passent à la fin, dans leur ordre d'ajout.
+ * Trie les envies sans toucher au tableau reçu. À égalité, l'ordre d'ajout
+ * départage. Par préférence : les plus voulues d'abord. Au prix croissant :
+ * les envies sans prix à la fin.
  */
 export function sortWishes<T extends Wish>(wishes: T[], sort: WishSort): T[] {
   if (sort === "defaut") return wishes;
+  const key = (wish: T): number =>
+    sort === "preference" ? -wish.priority : (wish.priceCents ?? Number.POSITIVE_INFINITY);
   return wishes
     .map((wish, index) => ({ wish, index }))
     .sort((a, b) => {
-      const pa = a.wish.priceCents ?? Number.POSITIVE_INFINITY;
-      const pb = b.wish.priceCents ?? Number.POSITIVE_INFINITY;
-      return pa === pb ? a.index - b.index : pa - pb;
+      const ka = key(a.wish);
+      const kb = key(b.wish);
+      return ka === kb ? a.index - b.index : ka - kb;
     })
     .map(({ wish }) => wish);
 }

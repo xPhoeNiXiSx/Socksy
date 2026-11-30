@@ -96,3 +96,34 @@ export function ImageAddressInput({ defaultValue }: { defaultValue?: string | nu
     </details>
   );
 }
+
+/** Le choix de la priorité, en trois pastilles. */
+export function PriorityInput({ defaultValue = 2 }: { defaultValue?: number }) {
+  const options = [
+    { value: 3, label: "Très envie", stars: 3 },
+    { value: 2, label: "Envie", stars: 2 },
+    { value: 1, label: "Si tu veux", stars: 1 },
+  ];
+  return (
+    <fieldset className="priority-pick">
+      <legend>Priorité</legend>
+      <div className="priority-options">
+        {options.map((option) => (
+          <label key={option.value} className="priority-option">
+            <input
+              type="radio"
+              name="priority"
+              value={option.value}
+              defaultChecked={option.value === defaultValue}
+              className="visually-hidden"
+            />
+            <span className="priority-stars" aria-hidden="true">
+              {"★".repeat(option.stars)}
+            </span>
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

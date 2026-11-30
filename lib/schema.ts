@@ -27,6 +27,12 @@ export const SCHEMA_STATEMENTS: string[] = [
   // (stockée alors dans Vercel Blob). Toujours une adresse http(s).
   `alter table wishes add column if not exists image_url text`,
 
+  // Priorité de l'envie : 3 = très envie, 2 = envie, 1 = si tu veux. Les
+  // envies d'avant la priorité prennent le niveau du milieu.
+  `alter table wishes
+     add column if not exists priority smallint not null default 2
+     check (priority between 1 and 3)`,
+
   // Une réservation au plus par envie. Le propriétaire de la liste ne la lit
   // jamais : seules les requêtes de la vue invité joignent cette table.
   `create table if not exists reservations (

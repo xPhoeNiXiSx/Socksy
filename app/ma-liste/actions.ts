@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { closeSession, isOwner } from "@/lib/auth";
 import { forgetImage, readGiftFields, text } from "@/lib/gift-form";
-import { createWish, deleteWish, updateWish } from "@/lib/wishes";
+import { createWish, deleteWish, parsePriority, updateWish } from "@/lib/wishes";
 
 export type WishFormState = { error?: string; ok?: number };
 
@@ -26,7 +26,7 @@ export async function addWishAction(
   const wish = await readGiftFields(formData);
   if ("error" in wish) return { ...state, error: wish.error };
 
-  await createWish(wish);
+  await createWish({ ...wish, priority: parsePriority(text(formData, "priority")) });
   revalidatePath("/", "layout");
   // Le compteur change à chaque ajout : le formulaire s'en sert pour se vider.
   return { ok: (state.ok ?? 0) + 1 };
@@ -41,7 +41,10 @@ export async function updateWishAction(
   const wish = await readGiftFields(formData);
   if ("error" in wish) return { ...state, error: wish.error };
 
-  const result = await updateWish(text(formData, "id"), wish);
+  const result = await updateWish(text(formData, "id"), {
+    ...wish,
+    priority: parsePriority(text(formData, "priority")),
+  });
   if (result) await forgetImage(result.previousImageUrl, wish.imageUrl);
 
   revalidatePath("/", "layout");

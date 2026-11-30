@@ -8,6 +8,7 @@ import { getWish, listWishesForGuest, type Wish } from "@/lib/wishes";
 import { cancelAction, reserveAction, setGuestNameAction } from "../../actions";
 import { SetupScreen, missingConfig } from "../../ui/setup";
 import { Submit } from "../../ui/submit";
+import { Stars } from "../../ui/stars";
 import { TopBar } from "../../ui/topbar";
 import { wishMeta } from "../../ui/wish-details";
 
@@ -32,6 +33,7 @@ function WishHeader({ wish, taken }: { wish: Wish; taken: boolean }) {
       ) : null}
       <div className="wish-heading">
         <h1>{wish.title}</h1>
+        <Stars priority={wish.priority} size={22} />
         {meta ? <span className="card-meta">{meta}</span> : null}
       </div>
     </>

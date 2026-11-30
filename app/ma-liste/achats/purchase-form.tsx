@@ -88,7 +88,7 @@ export function PurchaseForm({ recipients }: { recipients: string[] }) {
   return (
     <details className="panel" open={state.ok === undefined ? undefined : true}>
       <summary>
-        <span>+ Ajouter un achat</span>
+        <span>Ajouter un achat</span>
         <Chevron />
       </summary>
       {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}

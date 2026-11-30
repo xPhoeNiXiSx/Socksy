@@ -4,6 +4,7 @@ import type { WishSort } from "@/lib/wishes";
 
 const OPTIONS: { value: WishSort; label: string }[] = [
   { value: "defaut", label: "Par défaut" },
+  { value: "preference", label: "Préférence" },
   { value: "prix", label: "Prix croissant" },
 ];
 

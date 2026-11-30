@@ -39,6 +39,7 @@ import {
   listWishes,
   listWishesForGuest,
   normalizeLink,
+  parsePriority,
   parseWishSort,
   reserveWish,
   sortWishes,
@@ -80,15 +81,21 @@ async function main() {
     priceCents: 4990,
     note: "Taille M",
     imageUrl: "https://exemple.fr/pull.jpg",
+    priority: 3,
   });
   assert.equal(pull.title, "Un pull");
   assert.equal(pull.priceCents, 4990);
   assert.equal(pull.imageUrl, "https://exemple.fr/pull.jpg");
-  const livre = await createWish({ title: "Un livre", link: null, priceCents: null, note: null, imageUrl: null });
+  assert.equal(pull.priority, 3);
+  // La base refuse une priorité hors des trois niveaux.
+  await assert.rejects(
+    createWish({ title: "x", link: null, priceCents: null, note: null, imageUrl: null, priority: 4 as 3 }),
+  );
+  const livre = await createWish({ title: "Un livre", link: null, priceCents: null, note: null, imageUrl: null, priority: 2 });
   assert.deepEqual((await listWishes()).map((w) => w.title), ["Un pull", "Un livre"]);
 
-  await assert.rejects(createWish({ title: " ", link: null, priceCents: null, note: null, imageUrl: null }));
-  await assert.rejects(createWish({ title: "x", link: null, priceCents: -1, note: null, imageUrl: null }));
+  await assert.rejects(createWish({ title: " ", link: null, priceCents: null, note: null, imageUrl: null, priority: 2 }));
+  await assert.rejects(createWish({ title: "x", link: null, priceCents: -1, note: null, imageUrl: null, priority: 2 }));
 
   // --- Modification ---------------------------------------------------------
   assert.deepEqual(
@@ -98,6 +105,7 @@ async function main() {
       priceCents: 2290,
       note: "Policier",
       imageUrl: "https://exemple.fr/roman.jpg",
+      priority: 1,
     }),
     { previousImageUrl: null },
   );
@@ -108,15 +116,16 @@ async function main() {
     priceCents: 2290,
     note: "Policier",
     imageUrl: "https://exemple.fr/roman.jpg",
+    priority: 1,
   });
   // La photo d'avant revient, pour être rangée si elle a changé.
   assert.deepEqual(
-    await updateWish(livre.id, { title: "Un livre", link: null, priceCents: null, note: null, imageUrl: null }),
+    await updateWish(livre.id, { title: "Un livre", link: null, priceCents: null, note: null, imageUrl: null, priority: 2 }),
     { previousImageUrl: "https://exemple.fr/roman.jpg" },
   );
   assert.equal(
     await updateWish("00000000-0000-0000-0000-000000000000", {
-      title: "x", link: null, priceCents: null, note: null, imageUrl: null,
+      title: "x", link: null, priceCents: null, note: null, imageUrl: null, priority: 2,
     }),
     undefined,
   );
@@ -251,11 +260,17 @@ async function main() {
   assert.equal((await listWishesForGuest(null)).some((w) => w.title === "Puzzle"), false);
 
   // --- Tri ------------------------------------------------------------------
-  const w = (title: string, priceCents: number | null) => ({
-    id: title, title, link: null, priceCents, note: null, imageUrl: null,
+  const w = (title: string, priceCents: number | null, priority: 1 | 2 | 3 = 2) => ({
+    id: title, title, link: null, priceCents, note: null, imageUrl: null, priority,
   });
-  const mixed = [w("a", 3000), w("b", null), w("c", 1200), w("d", 3000), w("e", null)];
+  const mixed = [w("a", 3000, 1), w("b", null, 3), w("c", 1200), w("d", 3000, 3), w("e", null)];
   assert.deepEqual(sortWishes(mixed, "prix").map((x) => x.title), ["c", "a", "d", "b", "e"]);
+  assert.deepEqual(sortWishes(mixed, "preference").map((x) => x.title), ["b", "d", "c", "e", "a"]);
+  assert.equal(parseWishSort("preference"), "preference");
+  assert.equal(parsePriority("3"), 3);
+  assert.equal(parsePriority("1"), 1);
+  assert.equal(parsePriority(""), 2);
+  assert.equal(parsePriority("9"), 2);
   assert.deepEqual(sortWishes(mixed, "defaut").map((x) => x.title), ["a", "b", "c", "d", "e"]);
   assert.deepEqual(mixed.map((x) => x.title), ["a", "b", "c", "d", "e"]); // intact
   assert.equal(parseWishSort("prix"), "prix");
