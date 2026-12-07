@@ -86,4 +86,14 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into purchases (recipient, title, price_cents, note)
    select 'Anaïs', 'Livre énigme – Qui est le meurtrier ?', 1800, 'Acheté sur Amazon'
      from first_run`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-07-achats-voitures-lego')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, created_at)
+   select recipient, 'Voiture Lego', price_cents, now() + seq * interval '1 millisecond'
+     from first_run,
+          (values ('Papa', 1500, 1), ('Neveu', 500, 2)) as gifts (recipient, price_cents, seq)`,
 ];

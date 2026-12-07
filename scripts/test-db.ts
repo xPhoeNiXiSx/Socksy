@@ -217,8 +217,10 @@ async function main() {
   const seeded = await listPurchases();
   assert.deepEqual(seeded.map((p) => [p.recipient, p.title, p.priceCents]), [
     ["Anaïs", "Livre énigme – Qui est le meurtrier ?", 1800],
+    ["Papa", "Voiture Lego", 1500],
+    ["Neveu", "Voiture Lego", 500],
   ]);
-  await deletePurchase(seeded[0].id);
+  for (const purchase of seeded) await deletePurchase(purchase.id);
   for (const statement of SCHEMA_STATEMENTS) await db.query(statement);
   assert.deepEqual(await listPurchases(), []);
 
