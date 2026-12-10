@@ -71,6 +71,10 @@ export const SCHEMA_STATEMENTS: string[] = [
      created_at   timestamptz not null default now()
    )`,
 
+  // Achat réglé avec une carte cadeau : une étiquette sur la carte.
+  `alter table purchases
+     add column if not exists gift_card boolean not null default false`,
+
   // Registre des ajouts de données faits depuis le code : chacun n'est joué
   // qu'une fois, même si l'élément est supprimé ensuite dans l'application.
   `create table if not exists data_migrations (
@@ -96,4 +100,13 @@ export const SCHEMA_STATEMENTS: string[] = [
    select recipient, 'Voiture Lego', price_cents, now() + seq * interval '1 millisecond'
      from first_run,
           (values ('Papa', 1500, 1), ('Neveu', 500, 2)) as gifts (recipient, price_cents, seq)`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-10-achat-power-rangers')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, gift_card, created_at)
+   select 'Neveu', '2 Power Rangers', 2200, true, now() + interval '3 milliseconds'
+     from first_run`,
 ];

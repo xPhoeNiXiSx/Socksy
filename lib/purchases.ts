@@ -2,7 +2,12 @@ import type { GiftFields } from "@/lib/gift-form";
 import { query } from "@/lib/db";
 
 /** Un cadeau acheté pour quelqu'un de la famille. */
-export type Purchase = GiftFields & { id: string; recipient: string };
+export type Purchase = GiftFields & {
+  id: string;
+  recipient: string;
+  /** Réglé avec une carte cadeau. */
+  giftCard: boolean;
+};
 
 export type PurchaseInput = Omit<Purchase, "id">;
 
@@ -21,9 +26,10 @@ type PurchaseRow = {
   price_cents: number | null;
   note: string | null;
   image_url: string | null;
+  gift_card: boolean;
 };
 
-const COLUMNS = "id, recipient, title, link, price_cents, note, image_url";
+const COLUMNS = "id, recipient, title, link, price_cents, note, image_url, gift_card";
 
 function toPurchase(row: PurchaseRow): Purchase {
   return {
@@ -34,6 +40,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     priceCents: row.price_cents,
     note: row.note,
     imageUrl: row.image_url,
+    giftCard: row.gift_card,
   };
 }
 
@@ -51,8 +58,8 @@ export async function getPurchase(id: string): Promise<Purchase | null> {
 
 export async function createPurchase(input: PurchaseInput): Promise<Purchase> {
   const [row] = await query<PurchaseRow>(
-    `insert into purchases (recipient, title, link, price_cents, note, image_url)
-     values ($1, $2, $3, $4, $5, $6)
+    `insert into purchases (recipient, title, link, price_cents, note, image_url, gift_card)
+     values ($1, $2, $3, $4, $5, $6, $7)
      returning ${COLUMNS}`,
     [
       input.recipient.trim(),
@@ -61,6 +68,7 @@ export async function createPurchase(input: PurchaseInput): Promise<Purchase> {
       input.priceCents,
       input.note,
       input.imageUrl,
+      input.giftCard,
     ],
   );
   return toPurchase(row);
@@ -76,7 +84,8 @@ export async function updatePurchase(
 ): Promise<{ previousImageUrl: string | null } | undefined> {
   const rows = await query<{ previous_image_url: string | null }>(
     `update purchases p
-        set recipient = $2, title = $3, link = $4, price_cents = $5, note = $6, image_url = $7
+        set recipient = $2, title = $3, link = $4, price_cents = $5, note = $6, image_url = $7,
+            gift_card = $8
        from (select id, image_url from purchases where id = $1) before
       where p.id = before.id
       returning before.image_url as previous_image_url`,
@@ -88,6 +97,7 @@ export async function updatePurchase(
       input.priceCents,
       input.note,
       input.imageUrl,
+      input.giftCard,
     ],
   );
   return rows[0] ? { previousImageUrl: rows[0].previous_image_url } : undefined;

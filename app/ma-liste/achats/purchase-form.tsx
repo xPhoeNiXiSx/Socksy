@@ -67,6 +67,10 @@ function PurchaseFields({
           defaultValue={formatEurosInput(purchase?.priceCents ?? null)}
         />
       </label>
+      <label className="check">
+        <input type="checkbox" name="giftCard" defaultChecked={purchase?.giftCard} />
+        Payé avec une carte cadeau
+      </label>
       <label>
         Note (facultatif)
         <textarea

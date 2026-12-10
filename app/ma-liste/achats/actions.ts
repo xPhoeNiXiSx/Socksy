@@ -25,7 +25,7 @@ async function readPurchase(formData: FormData): Promise<PurchaseInput | { error
 
   const fields = await readGiftFields(formData);
   if ("error" in fields) return fields;
-  return { ...fields, recipient };
+  return { ...fields, recipient, giftCard: formData.get("giftCard") === "on" };
 }
 
 export async function addPurchaseAction(

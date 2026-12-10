@@ -296,6 +296,18 @@ h2 {
   color: var(--paper);
 }
 
+.tag {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--mint);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .empty {
   border: 2.5px dashed var(--taken-border);
   border-radius: var(--radius);
@@ -524,6 +536,20 @@ textarea:focus-visible,
 
 .priority-stars {
   letter-spacing: -1px;
+}
+
+.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
 }
 
 details.more > summary {

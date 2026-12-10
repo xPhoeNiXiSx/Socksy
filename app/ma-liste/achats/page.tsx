@@ -67,6 +67,7 @@ export default async function PurchasesPage() {
                     <div className="card-body">
                       <span className="card-title">{purchase.title}</span>
                       {meta ? <span className="card-meta">{meta}</span> : null}
+                      {purchase.giftCard ? <span className="tag">Carte cadeau</span> : null}
                       {purchase.link ? (
                         <a className="card-meta" href={purchase.link} target="_blank" rel="noopener noreferrer">
                           Voir le lien
