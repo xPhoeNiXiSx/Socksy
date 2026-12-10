@@ -713,3 +713,45 @@ details[open] > summary .chevron {
   justify-content: center;
   margin-top: 8px;
 }
+
+/* Barre flottante des pages privées : deux onglets dans une pilule. */
+.page.with-nav {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+
+.owner-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: var(--card);
+  border: var(--stroke);
+  border-radius: 999px;
+  box-shadow: var(--pop);
+}
+
+.owner-nav a {
+  padding: 10px 18px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.owner-nav a.on {
+  background: var(--tomato);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.owner-nav a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}

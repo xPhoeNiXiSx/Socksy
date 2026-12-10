@@ -3,6 +3,7 @@ import Link from "next/link";
 import { listWishes, parseWishSort, sortWishes } from "@/lib/wishes";
 
 import { ListHero } from "../ui/list-hero";
+import { OwnerNav } from "../ui/owner-nav";
 import { siteOrigin } from "../ui/origin";
 import { SetupScreen, missingConfig } from "../ui/setup";
 import { SortBar } from "../ui/sort-bar";
@@ -30,7 +31,7 @@ export default async function MyListPage({
   const wishes = sortWishes(allWishes, sort);
 
   return (
-    <main className="page">
+    <main className="page with-nav">
       <TopBar />
       <ListHero />
 
@@ -70,10 +71,6 @@ export default async function MyListPage({
         </ul>
       )}
 
-      <Link href="/ma-liste/achats" className="btn sun block">
-        Mes achats pour la famille
-      </Link>
-
       <div className="footer" style={{ gap: 16 }}>
         <Link href="/" className="link-btn">
           Voir ma liste
@@ -84,6 +81,8 @@ export default async function MyListPage({
           </Submit>
         </form>
       </div>
+
+      <OwnerNav active="liste" />
     </main>
   );
 }

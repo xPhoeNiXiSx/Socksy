@@ -4,6 +4,7 @@ import { formatCents } from "@/lib/money";
 import { groupByRecipient, listPurchases } from "@/lib/purchases";
 
 import { Hero } from "../../ui/hero";
+import { OwnerNav } from "../../ui/owner-nav";
 import { SetupScreen, missingConfig } from "../../ui/setup";
 import { Submit } from "../../ui/submit";
 import { TopBar } from "../../ui/topbar";
@@ -27,11 +28,8 @@ export default async function PurchasesPage() {
   const totalCents = groups.reduce((sum, group) => sum + group.totalCents, 0);
 
   return (
-    <main className="page">
+    <main className="page with-nav">
       <TopBar />
-      <Link href="/ma-liste" className="back">
-        ← Ma liste
-      </Link>
       <Hero kicker="Ce que j'offre" title="Mes achats" />
       <p className="lead">Visible par toi seul : personne d&apos;autre n&apos;a accès à cette page.</p>
 
@@ -98,6 +96,8 @@ export default async function PurchasesPage() {
           Total <strong>{formatCents(totalCents)}</strong>
         </p>
       ) : null}
+
+      <OwnerNav active="achats" />
     </main>
   );
 }
