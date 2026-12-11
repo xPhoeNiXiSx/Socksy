@@ -122,4 +122,13 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into purchases (recipient, title, idea, created_at)
    select 'Nicolas', 'Livre de cuisine du terroir', true, now() + interval '4 milliseconds'
      from first_run`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-11-idee-creoles-anais')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, idea, created_at)
+   select 'Anaïs', 'Boucles d''oreilles créoles dorées', true, now() + interval '5 milliseconds'
+     from first_run`,
 ];
