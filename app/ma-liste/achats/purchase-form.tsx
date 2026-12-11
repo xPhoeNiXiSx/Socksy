@@ -56,6 +56,10 @@ function PurchaseFields({
           defaultValue={purchase?.title}
         />
       </label>
+      <label className="check">
+        <input type="checkbox" name="idea" defaultChecked={purchase?.idea} />
+        Juste une idée, pas encore acheté
+      </label>
       <LinkInput defaultValue={purchase?.link} />
       <PhotoPicker current={purchase?.imageUrl} />
       <label>

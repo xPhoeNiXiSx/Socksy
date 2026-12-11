@@ -109,4 +109,17 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into purchases (recipient, title, price_cents, gift_card, created_at)
    select 'Neveu', '2 Power Rangers', 2200, true, now() + interval '3 milliseconds'
      from first_run`,
+
+  // Idée de cadeau, pas encore achetée : hors des totaux.
+  `alter table purchases
+     add column if not exists idea boolean not null default false`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-11-idee-livre-cuisine-nicolas')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, idea, created_at)
+   select 'Nicolas', 'Livre de cuisine du terroir', true, now() + interval '4 milliseconds'
+     from first_run`,
 ];

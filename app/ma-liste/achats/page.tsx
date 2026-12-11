@@ -9,13 +9,22 @@ import { SetupScreen, missingConfig } from "../../ui/setup";
 import { Submit } from "../../ui/submit";
 import { TopBar } from "../../ui/topbar";
 import { wishMeta } from "../../ui/wish-details";
-import { deletePurchaseAction } from "./actions";
+import { deletePurchaseAction, markBoughtAction } from "./actions";
 import { PurchaseForm } from "./purchase-form";
 
 export const dynamic = "force-dynamic";
 
-function giftCount(count: number): string {
-  return count > 1 ? `${count} cadeaux` : "1 cadeau";
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
+/** « 2 cadeaux · 1 idée » : ce qui est acheté, puis les idées. */
+function groupCount(purchases: { idea: boolean }[]): string {
+  const ideas = purchases.filter((purchase) => purchase.idea).length;
+  const bought = purchases.length - ideas;
+  return [bought ? plural(bought, "cadeau") : "", ideas ? plural(ideas, "idée") : ""]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export default async function PurchasesPage() {
@@ -43,7 +52,7 @@ export default async function PurchasesPage() {
             <h2 className="group-title">
               {group.recipient}
               <span className="group-meta">
-                {giftCount(group.purchases.length)}
+                {groupCount(group.purchases)}
                 {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}
               </span>
             </h2>
@@ -65,6 +74,7 @@ export default async function PurchasesPage() {
                     <div className="card-body">
                       <span className="card-title">{purchase.title}</span>
                       {meta ? <span className="card-meta">{meta}</span> : null}
+                      {purchase.idea ? <span className="tag idea">Idée</span> : null}
                       {purchase.giftCard ? <span className="tag">Carte cadeau</span> : null}
                       {purchase.link ? (
                         <a className="card-meta" href={purchase.link} target="_blank" rel="noopener noreferrer">
@@ -73,6 +83,14 @@ export default async function PurchasesPage() {
                       ) : null}
                     </div>
                     <div className="card-actions">
+                      {purchase.idea ? (
+                        <form action={markBoughtAction}>
+                          <input type="hidden" name="id" value={purchase.id} />
+                          <Submit className="link-btn" pending="…">
+                            Je l&apos;ai acheté
+                          </Submit>
+                        </form>
+                      ) : null}
                       <Link href={`/ma-liste/achats/modifier/${purchase.id}`} className="link-btn">
                         Modifier
                       </Link>

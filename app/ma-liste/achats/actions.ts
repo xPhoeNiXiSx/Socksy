@@ -8,6 +8,7 @@ import { forgetImage, readGiftFields, text } from "@/lib/gift-form";
 import {
   createPurchase,
   deletePurchase,
+  markBought,
   updatePurchase,
   type PurchaseInput,
 } from "@/lib/purchases";
@@ -25,7 +26,12 @@ async function readPurchase(formData: FormData): Promise<PurchaseInput | { error
 
   const fields = await readGiftFields(formData);
   if ("error" in fields) return fields;
-  return { ...fields, recipient, giftCard: formData.get("giftCard") === "on" };
+  return {
+    ...fields,
+    recipient,
+    giftCard: formData.get("giftCard") === "on",
+    idea: formData.get("idea") === "on",
+  };
 }
 
 export async function addPurchaseAction(
@@ -63,4 +69,13 @@ export async function deletePurchaseAction(formData: FormData): Promise<void> {
   const id = text(formData, "id");
   if (id) await forgetImage(await deletePurchase(id), null);
   revalidatePath("/ma-liste/achats", "layout");
+}
+
+/** « Je l'ai acheté » : l'idée devient un achat, on passe au prix payé. */
+export async function markBoughtAction(formData: FormData): Promise<void> {
+  await requireOwner();
+  const id = text(formData, "id");
+  const found = id ? await markBought(id) : false;
+  revalidatePath("/ma-liste/achats", "layout");
+  redirect(found ? `/ma-liste/achats/modifier/${id}` : "/ma-liste/achats");
 }

@@ -25,6 +25,7 @@ import {
   deletePurchase,
   getPurchase,
   groupByRecipient,
+  markBought,
   listPurchases,
   updatePurchase,
 } from "../lib/purchases";
@@ -220,19 +221,22 @@ async function main() {
     ["Papa", "Voiture Lego", 1500],
     ["Neveu", "Voiture Lego", 500],
     ["Neveu", "2 Power Rangers", 2200],
+    ["Nicolas", "Livre de cuisine du terroir", null],
   ]);
-  assert.deepEqual(seeded.map((p) => p.giftCard), [false, false, false, true]);
+  assert.deepEqual(seeded.map((p) => p.giftCard), [false, false, false, true, false]);
+  assert.deepEqual(seeded.map((p) => p.idea), [false, false, false, false, true]);
   for (const purchase of seeded) await deletePurchase(purchase.id);
   for (const statement of SCHEMA_STATEMENTS) await db.query(statement);
   assert.deepEqual(await listPurchases(), []);
 
   const gift = (recipient: string, title: string, priceCents: number | null) => ({
-    recipient, title, link: null, priceCents, note: null, imageUrl: null, giftCard: false,
+    recipient, title, link: null, priceCents, note: null, imageUrl: null, giftCard: false, idea: false,
   });
   const pullMaman = await createPurchase(gift(" Maman ", "Pull", 5900));
   await createPurchase(gift("Léa", "Puzzle", 3000));
   await createPurchase(gift("maman", "Bougie", 2600));
   await createPurchase(gift("Éric", "Livre", null));
+  const ideeMaman = await createPurchase({ ...gift("Maman", "Parfum", 4000), idea: true });
   assert.equal(pullMaman.recipient, "Maman");
   await assert.rejects(createPurchase(gift(" ", "x", null)));
   await assert.rejects(createPurchase(gift("x", "x", -1)));
@@ -247,7 +251,8 @@ async function main() {
     [
       ["Éric", ["Livre"], 0],
       ["Léa", ["Puzzle"], 3000],
-      ["Maman", ["Pull", "Bougie"], 8500],
+      // L'idée passe en dernier et ne compte pas dans le total.
+      ["Maman", ["Pull", "Bougie", "Parfum"], 8500],
     ],
   );
 
@@ -258,6 +263,10 @@ async function main() {
   assert.equal((await getPurchase(pullMaman.id))?.title, "Pull bleu");
   await updatePurchase(pullMaman.id, { ...gift("Maman", "Pull bleu", 6100), giftCard: true, imageUrl: "https://exemple.fr/p.jpg" });
   assert.equal((await getPurchase(pullMaman.id))?.giftCard, true);
+  assert.equal(await markBought(ideeMaman.id), true);
+  assert.equal((await getPurchase(ideeMaman.id))?.idea, false);
+  await deletePurchase(ideeMaman.id);
+  assert.equal(await markBought(ideeMaman.id), false);
   assert.equal(await deletePurchase(pullMaman.id), "https://exemple.fr/p.jpg");
   assert.equal(await getPurchase(pullMaman.id), null);
   assert.equal(await updatePurchase(pullMaman.id, gift("x", "x", null)), undefined);

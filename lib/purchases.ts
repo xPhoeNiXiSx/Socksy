@@ -7,11 +7,13 @@ export type Purchase = GiftFields & {
   recipient: string;
   /** Réglé avec une carte cadeau. */
   giftCard: boolean;
+  /** Simple idée, pas encore achetée : ne compte pas dans les totaux. */
+  idea: boolean;
 };
 
 export type PurchaseInput = Omit<Purchase, "id">;
 
-/** Les cadeaux d'une même personne, et ce qu'ils ont coûté. */
+/** Les cadeaux d'une même personne, et ce qu'ont coûté ceux déjà achetés. */
 export type RecipientGroup = {
   recipient: string;
   purchases: Purchase[];
@@ -27,9 +29,10 @@ type PurchaseRow = {
   note: string | null;
   image_url: string | null;
   gift_card: boolean;
+  idea: boolean;
 };
 
-const COLUMNS = "id, recipient, title, link, price_cents, note, image_url, gift_card";
+const COLUMNS = "id, recipient, title, link, price_cents, note, image_url, gift_card, idea";
 
 function toPurchase(row: PurchaseRow): Purchase {
   return {
@@ -41,6 +44,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     note: row.note,
     imageUrl: row.image_url,
     giftCard: row.gift_card,
+    idea: row.idea,
   };
 }
 
@@ -58,8 +62,8 @@ export async function getPurchase(id: string): Promise<Purchase | null> {
 
 export async function createPurchase(input: PurchaseInput): Promise<Purchase> {
   const [row] = await query<PurchaseRow>(
-    `insert into purchases (recipient, title, link, price_cents, note, image_url, gift_card)
-     values ($1, $2, $3, $4, $5, $6, $7)
+    `insert into purchases (recipient, title, link, price_cents, note, image_url, gift_card, idea)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)
      returning ${COLUMNS}`,
     [
       input.recipient.trim(),
@@ -69,6 +73,7 @@ export async function createPurchase(input: PurchaseInput): Promise<Purchase> {
       input.note,
       input.imageUrl,
       input.giftCard,
+      input.idea,
     ],
   );
   return toPurchase(row);
@@ -85,7 +90,7 @@ export async function updatePurchase(
   const rows = await query<{ previous_image_url: string | null }>(
     `update purchases p
         set recipient = $2, title = $3, link = $4, price_cents = $5, note = $6, image_url = $7,
-            gift_card = $8
+            gift_card = $8, idea = $9
        from (select id, image_url from purchases where id = $1) before
       where p.id = before.id
       returning before.image_url as previous_image_url`,
@@ -98,12 +103,22 @@ export async function updatePurchase(
       input.note,
       input.imageUrl,
       input.giftCard,
+      input.idea,
     ],
   );
   return rows[0] ? { previousImageUrl: rows[0].previous_image_url } : undefined;
 }
 
 /** Supprime l'achat et renvoie l'adresse de sa photo, pour la ranger aussi. */
+/** L'idée devient un achat. Renvoie faux si elle n'existe plus. */
+export async function markBought(id: string): Promise<boolean> {
+  const rows = await query<{ id: string }>(
+    "update purchases set idea = false where id = $1 returning id",
+    [id],
+  );
+  return rows.length > 0;
+}
+
 export async function deletePurchase(id: string): Promise<string | null> {
   const rows = await query<{ image_url: string | null }>(
     `delete from purchases where id = $1 returning image_url`,
@@ -127,8 +142,12 @@ export function groupByRecipient(purchases: Purchase[]): RecipientGroup[] {
     const key = recipientKey(purchase.recipient);
     const group = groups.get(key) ?? { recipient: purchase.recipient.trim(), purchases: [], totalCents: 0 };
     group.purchases.push(purchase);
-    group.totalCents += purchase.priceCents ?? 0;
+    if (!purchase.idea) group.totalCents += purchase.priceCents ?? 0;
     groups.set(key, group);
+  }
+  // Dans chaque groupe, les idées passent après les cadeaux achetés.
+  for (const group of groups.values()) {
+    group.purchases.sort((a, b) => Number(a.idea) - Number(b.idea));
   }
   return [...groups.values()].sort((a, b) =>
     a.recipient.localeCompare(b.recipient, "fr", { sensitivity: "base" }),
