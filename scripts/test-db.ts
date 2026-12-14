@@ -25,6 +25,7 @@ import {
   deletePurchase,
   getPurchase,
   groupByRecipient,
+  listRecipients,
   markBought,
   listPurchases,
   updatePurchase,
@@ -273,6 +274,13 @@ async function main() {
   assert.equal(await deletePurchase(pullMaman.id), "https://exemple.fr/p.jpg");
   assert.equal(await getPurchase(pullMaman.id), null);
   assert.equal(await updatePurchase(pullMaman.id, gift("x", "x", null)), undefined);
+
+  // Une personne notée d'avance a son groupe, vide, sans doublon de casse.
+  assert.deepEqual(await listRecipients(), ["Arthur"]);
+  assert.deepEqual(
+    groupByRecipient(await listPurchases(), ["Arthur", "léa"]).map((g) => [g.recipient, g.purchases.length]),
+    [["Arthur", 0], ["Éric", 1], ["léa", 1], ["maman", 1]],
+  );
 
   // Les achats n'apparaissent jamais dans la liste d'envies.
   assert.equal((await listWishesForGuest(null)).some((w) => w.title === "Puzzle"), false);

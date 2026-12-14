@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { getPurchase, groupByRecipient, listPurchases } from "@/lib/purchases";
+import { getPurchase, groupByRecipient, listPurchases, listRecipients } from "@/lib/purchases";
 
 import { Hero } from "../../../../ui/hero";
 import { SetupScreen, missingConfig } from "../../../../ui/setup";
@@ -24,7 +24,8 @@ export default async function EditPurchasePage({
   const { id } = await params;
   const purchase = UUID.test(id) ? await getPurchase(id) : null;
   if (!purchase) notFound();
-  const recipients = groupByRecipient(await listPurchases()).map((group) => group.recipient);
+  const [purchases, people] = await Promise.all([listPurchases(), listRecipients()]);
+  const recipients = groupByRecipient(purchases, people).map((group) => group.recipient);
 
   return (
     <main className="page">

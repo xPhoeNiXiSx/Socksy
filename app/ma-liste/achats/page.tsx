@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { formatCents } from "@/lib/money";
-import { groupByRecipient, listPurchases } from "@/lib/purchases";
+import { groupByRecipient, listPurchases, listRecipients } from "@/lib/purchases";
 
 import { Hero } from "../../ui/hero";
 import { OwnerNav } from "../../ui/owner-nav";
@@ -32,8 +32,8 @@ export default async function PurchasesPage() {
   if (missing.length > 0) return <SetupScreen missing={missing} />;
 
   // Le proxy a déjà vérifié la session avant d'arriver ici.
-  const purchases = await listPurchases();
-  const groups = groupByRecipient(purchases);
+  const [purchases, people] = await Promise.all([listPurchases(), listRecipients()]);
+  const groups = groupByRecipient(purchases, people);
   const totalCents = groups.reduce((sum, group) => sum + group.totalCents, 0);
 
   return (
@@ -52,10 +52,11 @@ export default async function PurchasesPage() {
             <h2 className="group-title">
               {group.recipient}
               <span className="group-meta">
-                {groupCount(group.purchases)}
+                {groupCount(group.purchases) || "Rien pour l'instant"}
                 {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}
               </span>
             </h2>
+            {group.purchases.length === 0 ? null : (
             <ul className="cards">
               {group.purchases.map((purchase) => {
                 const meta = wishMeta(purchase);
@@ -105,6 +106,7 @@ export default async function PurchasesPage() {
                 );
               })}
             </ul>
+            )}
           </section>
         ))
       )}

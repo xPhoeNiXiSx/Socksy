@@ -169,4 +169,20 @@ export const SCHEMA_STATEMENTS: string[] = [
    update purchases set recipient = 'Maël'
      from first_run
     where lower(trim(recipient)) = 'neveu'`,
+
+  // Personnes à qui l'on pense offrir, même sans cadeau encore : leur
+  // groupe s'affiche vide dans « Mes achats ».
+  `create table if not exists recipients (
+     name       text primary key check (length(btrim(name)) > 0),
+     created_at timestamptz not null default now()
+   )`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-14-groupe-arthur')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into recipients (name)
+   select 'Arthur' from first_run
+   on conflict (name) do nothing`,
 ];

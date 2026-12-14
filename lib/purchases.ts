@@ -119,6 +119,12 @@ export async function markBought(id: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+/** Les personnes notées sans cadeau, pour afficher leur groupe vide. */
+export async function listRecipients(): Promise<string[]> {
+  const rows = await query<{ name: string }>("select name from recipients order by created_at, name");
+  return rows.map((row) => row.name);
+}
+
 export async function deletePurchase(id: string): Promise<string | null> {
   const rows = await query<{ image_url: string | null }>(
     `delete from purchases where id = $1 returning image_url`,
@@ -136,8 +142,13 @@ function recipientKey(name: string): string {
  * Regroupe les achats par personne, dans l'ordre alphabétique. Le prénom
  * affiché est celui du premier achat saisi pour cette personne.
  */
-export function groupByRecipient(purchases: Purchase[]): RecipientGroup[] {
+export function groupByRecipient(purchases: Purchase[], people: string[] = []): RecipientGroup[] {
   const groups = new Map<string, RecipientGroup>();
+  // Les personnes notées d'avance ont leur groupe, même vide.
+  for (const name of people) {
+    const key = recipientKey(name);
+    if (!groups.has(key)) groups.set(key, { recipient: name.trim(), purchases: [], totalCents: 0 });
+  }
   for (const purchase of purchases) {
     const key = recipientKey(purchase.recipient);
     const group = groups.get(key) ?? { recipient: purchase.recipient.trim(), purchases: [], totalCents: 0 };
