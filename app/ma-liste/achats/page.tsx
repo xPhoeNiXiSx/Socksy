@@ -52,11 +52,13 @@ export default async function PurchasesPage() {
             <h2 className="group-title">
               {group.recipient}
               <span className="group-meta">
-                {groupCount(group.purchases) || "Rien pour l'instant"}
+                {groupCount(group.purchases)}
                 {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}
               </span>
             </h2>
-            {group.purchases.length === 0 ? null : (
+            {group.purchases.length === 0 ? (
+              <p className="empty">Pas de cadeau encore trouvé.</p>
+            ) : (
             <ul className="cards">
               {group.purchases.map((purchase) => {
                 const meta = wishMeta(purchase);

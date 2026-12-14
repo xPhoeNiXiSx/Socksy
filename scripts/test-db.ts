@@ -73,7 +73,11 @@ async function main() {
   for (const statement of SCHEMA_STATEMENTS) await db.query(statement);
   for (const statement of SCHEMA_STATEMENTS) await db.query(statement);
 
-  assert.deepEqual((await listWishes()).map((w) => w.title), ["Envie déjà saisie"]);
+  assert.deepEqual((await listWishes()).map((w) => w.title), [
+    "Envie déjà saisie",
+    "Petite poêle à œufs",
+    "BD Instinct d'Inoxtag – tome 3",
+  ]);
   await db.query(`delete from wishes`);
 
   // --- Envies ----------------------------------------------------------------

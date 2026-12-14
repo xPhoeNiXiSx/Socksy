@@ -185,4 +185,14 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into recipients (name)
    select 'Arthur' from first_run
    on conflict (name) do nothing`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-14-envies-poele-et-instinct')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into wishes (title, created_at)
+   select title, now() + seq * interval '1 millisecond'
+     from first_run,
+          (values ('Petite poêle à œufs', 1), ('BD Instinct d''Inoxtag – tome 3', 2)) as w (title, seq)`,
 ];
