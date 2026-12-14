@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 
 import { formatEurosInput } from "@/lib/money";
 import type { Purchase } from "@/lib/purchases";
 
-import { Chevron } from "../../ui/chevron";
 import { ImageAddressInput, LinkInput, PhotoPicker } from "../gift-inputs";
 import { withShrunkPhoto } from "../wish-form";
 import {
@@ -41,6 +40,7 @@ function PurchaseFields({
           placeholder="Maman"
           autoComplete="off"
           defaultValue={purchase?.recipient ?? recipient}
+          autoFocus={!purchase && !recipient}
         />
         {/* Les prénoms déjà saisis, pour ne pas créer « maman » à côté de « Maman ». */}
         <datalist id="recipients">
@@ -56,6 +56,7 @@ function PurchaseFields({
           required
           maxLength={200}
           placeholder="Un pull en laine"
+          autoFocus={!purchase && Boolean(recipient)}
           defaultValue={purchase?.title}
         />
       </label>
@@ -93,34 +94,30 @@ function PurchaseFields({
   );
 }
 
+/** Formulaire d'ajout, affiché dans une modale : `onDone` la ferme après l'ajout. */
 export function PurchaseForm({
   recipients,
   recipient,
+  onDone,
 }: {
   recipients: string[];
   recipient?: string;
+  onDone: () => void;
 }) {
   const [state, action, pending] = useActionState<PurchaseFormState, FormData>(submitNew, {});
 
+  useEffect(() => {
+    if (state.ok !== undefined) onDone();
+  }, [state.ok, onDone]);
+
   return (
-    <details
-      id="ajouter-achat"
-      className="panel"
-      open={state.ok === undefined && !recipient ? undefined : true}
-    >
-      <summary>
-        <span>Ajouter un achat</span>
-        <Chevron />
-      </summary>
-      {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
-      <form key={`${state.ok ?? 0}-${recipient ?? ""}`} action={action} className="form">
-        <PurchaseFields recipients={recipients} recipient={recipient} />
-        {state.error ? <p className="error">{state.error}</p> : null}
-        <button type="submit" className="btn block" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter"}
-        </button>
-      </form>
-    </details>
+    <form action={action} className="form">
+      <PurchaseFields recipients={recipients} recipient={recipient} />
+      {state.error ? <p className="error">{state.error}</p> : null}
+      <button type="submit" className="btn block" disabled={pending}>
+        {pending ? "Ajout…" : "Ajouter"}
+      </button>
+    </form>
   );
 }
 

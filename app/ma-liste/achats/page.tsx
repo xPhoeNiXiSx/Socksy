@@ -9,14 +9,12 @@ import { SetupScreen, missingConfig } from "../../ui/setup";
 import { Submit } from "../../ui/submit";
 import { TopBar } from "../../ui/topbar";
 import { wishMeta } from "../../ui/wish-details";
-import { Chevron } from "../../ui/chevron";
+import { AddDialogs, AddForButton } from "./add-dialogs";
 import {
-  addRecipientAction,
   deletePurchaseAction,
   markBoughtAction,
   removeRecipientAction,
 } from "./actions";
-import { PurchaseForm } from "./purchase-form";
 
 export const dynamic = "force-dynamic";
 
@@ -33,20 +31,13 @@ function groupCount(purchases: { idea: boolean }[]): string {
     .join(" · ");
 }
 
-export default async function PurchasesPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ pour?: string | string[] }>;
-}) {
+export default async function PurchasesPage() {
   const missing = missingConfig();
   if (missing.length > 0) return <SetupScreen missing={missing} />;
 
   // Le proxy a déjà vérifié la session avant d'arriver ici.
   const [purchases, people] = await Promise.all([listPurchases(), listRecipients()]);
   const groups = groupByRecipient(purchases, people);
-  // « + » d'un groupe : le formulaire d'ajout s'ouvre pour cette personne.
-  const pour = (await searchParams).pour;
-  const preset = (typeof pour === "string" ? pour.trim().slice(0, 40) : "") || undefined;
   const totalCents = groups.reduce((sum, group) => sum + group.totalCents, 0);
 
   return (
@@ -55,20 +46,7 @@ export default async function PurchasesPage({
       <Hero kicker="Ce que j'offre" title="Mes achats" />
       <p className="lead">Visible par toi seul : personne d&apos;autre n&apos;a accès à cette page.</p>
 
-      <PurchaseForm recipients={groups.map((group) => group.recipient)} recipient={preset} />
-
-      <details className="panel">
-        <summary>
-          <span>Ajouter une personne</span>
-          <Chevron />
-        </summary>
-        <form action={addRecipientAction} className="inline-form">
-          <input name="name" required maxLength={40} placeholder="Prénom" autoComplete="off" aria-label="Prénom" />
-          <Submit className="btn" pending="…">
-            Ajouter
-          </Submit>
-        </form>
-      </details>
+      <AddDialogs recipients={groups.map((group) => group.recipient)} />
 
       {groups.length === 0 ? (
         <p className="empty">Aucun achat pour l&apos;instant.</p>
@@ -78,13 +56,7 @@ export default async function PurchasesPage({
             <div className="group-head">
               <h2 className="group-title">
                 {group.recipient}
-                <Link
-                  href={`/ma-liste/achats?pour=${encodeURIComponent(group.recipient)}#ajouter-achat`}
-                  className="add-for"
-                  aria-label={`Ajouter un cadeau pour ${group.recipient}`}
-                >
-                  +
-                </Link>
+                <AddForButton recipient={group.recipient} />
                 <span className="group-meta">
                   {groupCount(group.purchases)}
                   {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}

@@ -696,16 +696,6 @@ details[open] > summary .chevron {
   margin: 0;
 }
 
-.inline-form {
-  display: flex;
-  gap: 10px;
-}
-
-.inline-form input {
-  flex: 1;
-  min-width: 0;
-}
-
 .add-for {
   display: inline-grid;
   place-items: center;
@@ -717,9 +707,9 @@ details[open] > summary .chevron {
   background: var(--sun);
   box-shadow: 2px 2px 0 var(--ink);
   color: var(--ink);
-  font-size: 20px;
-  line-height: 1;
-  text-decoration: none;
+  font: 700 20px/1 var(--font-body), system-ui, sans-serif;
+  padding: 0;
+  cursor: pointer;
 }
 
 .add-for:active {
@@ -802,6 +792,75 @@ details[open] > summary .chevron {
 }
 
 .owner-nav a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Modales d'ajout : une carte autocollant au-dessus d'un voile sombre. */
+.add-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.add-row .btn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  padding: 8px 10px;
+  box-shadow: var(--pop);
+}
+
+.modal {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: var(--stroke);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.modal::backdrop {
+  background: rgb(17 17 17 / 0.5);
+}
+
+html:has(.modal[open]) {
+  overflow: hidden;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px 20px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: var(--stroke);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.modal-close:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
