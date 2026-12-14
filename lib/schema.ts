@@ -159,4 +159,14 @@ export const SCHEMA_STATEMENTS: string[] = [
    update purchases set idea = false, price_cents = 3500
      from first_run
     where recipient = 'Nicolas' and title = 'Livre de cuisine du terroir' and idea`,
+
+  // « Neveu » et « Maël » sont la même personne : un seul groupe, Maël.
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-14-neveu-devient-mael')
+     on conflict (id) do nothing
+     returning id
+   )
+   update purchases set recipient = 'Maël'
+     from first_run
+    where lower(trim(recipient)) = 'neveu'`,
 ];

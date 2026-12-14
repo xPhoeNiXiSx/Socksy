@@ -219,8 +219,8 @@ async function main() {
   assert.deepEqual(seeded.map((p) => [p.recipient, p.title, p.priceCents]), [
     ["Anaïs", "Livre énigme – Qui est le meurtrier ?", 1800],
     ["Papa", "Voiture Lego", 1500],
-    ["Neveu", "Voiture Lego", 500],
-    ["Neveu", "2 Power Rangers", 2200],
+    ["Maël", "Voiture Lego", 500],
+    ["Maël", "2 Power Rangers", 2200],
     ["Nicolas", "Livre de cuisine du terroir", 3500],
     ["Anaïs", "Boucles d'oreilles créoles dorées", null],
     ["Maël", "BD Boule et Bill – tome 2", 1300],
