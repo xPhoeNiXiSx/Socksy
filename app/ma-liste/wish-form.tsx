@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { formatEurosInput } from "@/lib/money";
 import type { Wish } from "@/lib/wishes";
 
-import { Chevron } from "../ui/chevron";
+import { Modal } from "../ui/modal";
 import { ImageAddressInput, LinkInput, PhotoPicker, PriorityInput } from "./gift-inputs";
 import { addWishAction, updateWishAction, type WishFormState } from "./actions";
 import { shrinkPhoto } from "./shrink";
@@ -43,6 +43,7 @@ function WishFields({ wish }: { wish?: Wish }) {
           maxLength={200}
           placeholder="Un pull tout doux"
           defaultValue={wish?.title}
+          autoFocus={!wish}
         />
       </label>
       <PriorityInput defaultValue={wish?.priority} />
@@ -72,24 +73,37 @@ function WishFields({ wish }: { wish?: Wish }) {
   );
 }
 
+/** Bouton « Ajouter une envie » : le formulaire s'ouvre dans une modale. */
 export function WishForm() {
-  const [state, action, pending] = useActionState<WishFormState, FormData>(submitNew, {});
+  const [open, setOpen] = useState(false);
 
   return (
-    <details className="panel" open={state.ok === undefined ? undefined : true}>
-      <summary>
-        <span>Ajouter une envie</span>
-        <Chevron />
-      </summary>
-      {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
-      <form key={state.ok ?? 0} action={action} className="form">
-        <WishFields />
-        {state.error ? <p className="error">{state.error}</p> : null}
-        <button type="submit" className="btn block" disabled={pending}>
-          {pending ? "Ajout…" : "Ajouter à ma liste"}
-        </button>
-      </form>
-    </details>
+    <>
+      <button type="button" className="btn block add-main" onClick={() => setOpen(true)}>
+        Ajouter une envie
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Ajouter une envie">
+        <NewWishForm onDone={() => setOpen(false)} />
+      </Modal>
+    </>
+  );
+}
+
+function NewWishForm({ onDone }: { onDone: () => void }) {
+  const [state, action, pending] = useActionState<WishFormState, FormData>(submitNew, {});
+
+  useEffect(() => {
+    if (state.ok !== undefined) onDone();
+  }, [state.ok, onDone]);
+
+  return (
+    <form action={action} className="form">
+      <WishFields />
+      {state.error ? <p className="error">{state.error}</p> : null}
+      <button type="submit" className="btn block" disabled={pending}>
+        {pending ? "Ajout…" : "Ajouter à ma liste"}
+      </button>
+    </form>
   );
 }
 

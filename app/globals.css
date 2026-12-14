@@ -803,6 +803,10 @@ details[open] > summary .chevron {
   gap: 10px;
 }
 
+.add-main {
+  box-shadow: var(--pop);
+}
+
 .add-row .btn {
   white-space: normal;
   text-align: center;
