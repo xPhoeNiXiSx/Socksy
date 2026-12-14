@@ -46,6 +46,11 @@ export default async function PurchasesPage() {
       <Hero kicker="Ce que j'offre" title="Mes achats" />
       <p className="lead">Visible par toi seul : personne d&apos;autre n&apos;a accès à cette page.</p>
 
+      {/* Toujours visible en haut, même en faisant défiler la page. */}
+      <p className="total sticky">
+        Total dépensé <strong>{formatCents(totalCents)}</strong>
+      </p>
+
       <AddDialogs recipients={groups.map((group) => group.recipient)} />
 
       {groups.length === 0 ? (
@@ -129,11 +134,6 @@ export default async function PurchasesPage() {
         ))
       )}
 
-      {totalCents > 0 ? (
-        <p className="total">
-          Total <strong>{formatCents(totalCents)}</strong>
-        </p>
-      ) : null}
 
       <OwnerNav active="achats" />
     </main>
