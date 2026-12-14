@@ -131,4 +131,13 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into purchases (recipient, title, idea, created_at)
    select 'Anaïs', 'Boucles d''oreilles créoles dorées', true, now() + interval '5 milliseconds'
      from first_run`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-14-achat-boule-et-bill-mael')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, created_at)
+   select 'Maël', 'BD Boule et Bill – tome 2', 1300, now() + interval '6 milliseconds'
+     from first_run`,
 ];
