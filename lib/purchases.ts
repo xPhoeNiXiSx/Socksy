@@ -125,6 +125,23 @@ export async function listRecipients(): Promise<string[]> {
   return rows.map((row) => row.name);
 }
 
+/** Note une personne d'avance, sans doublon de casse. */
+export async function addRecipient(name: string): Promise<void> {
+  const clean = name.trim().replace(/\s+/g, " ");
+  if (!clean) return;
+  await query(
+    `insert into recipients (name)
+     select $1::text
+      where not exists (select 1 from recipients where lower(name) = lower($1::text))`,
+    [clean],
+  );
+}
+
+/** Oublie une personne notée d'avance. Ses achats, s'il y en a, ne bougent pas. */
+export async function removeRecipient(name: string): Promise<void> {
+  await query("delete from recipients where lower(btrim(name)) = lower(btrim($1))", [name]);
+}
+
 export async function deletePurchase(id: string): Promise<string | null> {
   const rows = await query<{ image_url: string | null }>(
     `delete from purchases where id = $1 returning image_url`,

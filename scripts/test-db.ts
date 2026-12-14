@@ -26,6 +26,8 @@ import {
   getPurchase,
   groupByRecipient,
   listRecipients,
+  addRecipient,
+  removeRecipient,
   markBought,
   listPurchases,
   updatePurchase,
@@ -280,6 +282,12 @@ async function main() {
   assert.equal(await updatePurchase(pullMaman.id, gift("x", "x", null)), undefined);
 
   // Une personne notée d'avance a son groupe, vide, sans doublon de casse.
+  assert.deepEqual(await listRecipients(), ["Arthur"]);
+  await addRecipient("  Léon  ");
+  await addRecipient("léon");
+  await addRecipient(" ");
+  assert.deepEqual(await listRecipients(), ["Arthur", "Léon"]);
+  await removeRecipient("LÉON");
   assert.deepEqual(await listRecipients(), ["Arthur"]);
   assert.deepEqual(
     groupByRecipient(await listPurchases(), ["Arthur", "léa"]).map((g) => [g.recipient, g.purchases.length]),

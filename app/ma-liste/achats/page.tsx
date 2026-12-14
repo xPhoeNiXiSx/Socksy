@@ -9,7 +9,13 @@ import { SetupScreen, missingConfig } from "../../ui/setup";
 import { Submit } from "../../ui/submit";
 import { TopBar } from "../../ui/topbar";
 import { wishMeta } from "../../ui/wish-details";
-import { deletePurchaseAction, markBoughtAction } from "./actions";
+import { Chevron } from "../../ui/chevron";
+import {
+  addRecipientAction,
+  deletePurchaseAction,
+  markBoughtAction,
+  removeRecipientAction,
+} from "./actions";
 import { PurchaseForm } from "./purchase-form";
 
 export const dynamic = "force-dynamic";
@@ -44,18 +50,42 @@ export default async function PurchasesPage() {
 
       <PurchaseForm recipients={groups.map((group) => group.recipient)} />
 
+      <details className="panel">
+        <summary>
+          <span>Ajouter une personne</span>
+          <Chevron />
+        </summary>
+        <form action={addRecipientAction} className="inline-form">
+          <input name="name" required maxLength={40} placeholder="Prénom" autoComplete="off" aria-label="Prénom" />
+          <Submit className="btn" pending="…">
+            Ajouter
+          </Submit>
+        </form>
+      </details>
+
       {groups.length === 0 ? (
         <p className="empty">Aucun achat pour l&apos;instant.</p>
       ) : (
         groups.map((group) => (
           <section key={group.recipient} className="group">
-            <h2 className="group-title">
-              {group.recipient}
-              <span className="group-meta">
-                {groupCount(group.purchases)}
-                {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}
-              </span>
-            </h2>
+            <div className="group-head">
+              <h2 className="group-title">
+                {group.recipient}
+                <span className="group-meta">
+                  {groupCount(group.purchases)}
+                  {group.totalCents > 0 ? ` · ${formatCents(group.totalCents)}` : ""}
+                </span>
+              </h2>
+              {/* Seule une personne sans cadeau se retire : aucun achat ne se perd. */}
+              {group.purchases.length === 0 ? (
+                <form action={removeRecipientAction}>
+                  <input type="hidden" name="name" value={group.recipient} />
+                  <Submit className="link-btn danger" pending="…">
+                    Retirer
+                  </Submit>
+                </form>
+              ) : null}
+            </div>
             {group.purchases.length === 0 ? (
               <p className="empty">Pas de cadeau encore trouvé.</p>
             ) : (

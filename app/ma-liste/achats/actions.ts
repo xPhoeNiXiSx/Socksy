@@ -7,7 +7,9 @@ import { isOwner } from "@/lib/auth";
 import { forgetImage, readGiftFields, text } from "@/lib/gift-form";
 import {
   createPurchase,
+  addRecipient,
   deletePurchase,
+  removeRecipient,
   markBought,
   updatePurchase,
   type PurchaseInput,
@@ -78,4 +80,17 @@ export async function markBoughtAction(formData: FormData): Promise<void> {
   const found = id ? await markBought(id) : false;
   revalidatePath("/ma-liste/achats", "layout");
   redirect(found ? `/ma-liste/achats/modifier/${id}` : "/ma-liste/achats");
+}
+
+export async function addRecipientAction(formData: FormData): Promise<void> {
+  await requireOwner();
+  await addRecipient(text(formData, "name").slice(0, 40));
+  revalidatePath("/ma-liste/achats", "layout");
+}
+
+export async function removeRecipientAction(formData: FormData): Promise<void> {
+  await requireOwner();
+  const name = text(formData, "name");
+  if (name) await removeRecipient(name);
+  revalidatePath("/ma-liste/achats", "layout");
 }
