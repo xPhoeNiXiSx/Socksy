@@ -221,12 +221,13 @@ async function main() {
     ["Papa", "Voiture Lego", 1500],
     ["Neveu", "Voiture Lego", 500],
     ["Neveu", "2 Power Rangers", 2200],
-    ["Nicolas", "Livre de cuisine du terroir", null],
+    ["Nicolas", "Livre de cuisine du terroir", 3500],
     ["Anaïs", "Boucles d'oreilles créoles dorées", null],
     ["Maël", "BD Boule et Bill – tome 2", 1300],
+    ["Maël", "Livre de lecture", 1300],
   ]);
-  assert.deepEqual(seeded.map((p) => p.giftCard), [false, false, false, true, false, false, false]);
-  assert.deepEqual(seeded.map((p) => p.idea), [false, false, false, false, true, true, false]);
+  assert.deepEqual(seeded.map((p) => p.giftCard), [false, false, false, true, false, false, false, false]);
+  assert.deepEqual(seeded.map((p) => p.idea), [false, false, false, false, false, true, false, false]);
   for (const purchase of seeded) await deletePurchase(purchase.id);
   for (const statement of SCHEMA_STATEMENTS) await db.query(statement);
   assert.deepEqual(await listPurchases(), []);

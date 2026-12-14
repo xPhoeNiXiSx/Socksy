@@ -140,4 +140,23 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into purchases (recipient, title, price_cents, created_at)
    select 'Maël', 'BD Boule et Bill – tome 2', 1300, now() + interval '6 milliseconds'
      from first_run`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-14-achat-livre-lecture-mael')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, created_at)
+   select 'Maël', 'Livre de lecture', 1300, now() + interval '7 milliseconds'
+     from first_run`,
+
+  // L'idée de livre de cuisine pour Nicolas est achetée, 35 €.
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-14-achat-livre-cuisine-nicolas')
+     on conflict (id) do nothing
+     returning id
+   )
+   update purchases set idea = false, price_cents = 3500
+     from first_run
+    where recipient = 'Nicolas' and title = 'Livre de cuisine du terroir' and idea`,
 ];
