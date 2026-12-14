@@ -22,9 +22,12 @@ const submitEdit = withShrunkPhoto(updatePurchaseAction);
 function PurchaseFields({
   purchase,
   recipients,
+  recipient,
 }: {
   purchase?: Purchase;
   recipients: string[];
+  /** Personne déjà choisie, depuis le « + » d'un groupe. */
+  recipient?: string;
 }) {
   return (
     <>
@@ -37,7 +40,7 @@ function PurchaseFields({
           list="recipients"
           placeholder="Maman"
           autoComplete="off"
-          defaultValue={purchase?.recipient}
+          defaultValue={purchase?.recipient ?? recipient}
         />
         {/* Les prénoms déjà saisis, pour ne pas créer « maman » à côté de « Maman ». */}
         <datalist id="recipients">
@@ -90,18 +93,28 @@ function PurchaseFields({
   );
 }
 
-export function PurchaseForm({ recipients }: { recipients: string[] }) {
+export function PurchaseForm({
+  recipients,
+  recipient,
+}: {
+  recipients: string[];
+  recipient?: string;
+}) {
   const [state, action, pending] = useActionState<PurchaseFormState, FormData>(submitNew, {});
 
   return (
-    <details className="panel" open={state.ok === undefined ? undefined : true}>
+    <details
+      id="ajouter-achat"
+      className="panel"
+      open={state.ok === undefined && !recipient ? undefined : true}
+    >
       <summary>
         <span>Ajouter un achat</span>
         <Chevron />
       </summary>
       {/* La clé change après chaque ajout réussi : les champs repartent à vide. */}
-      <form key={state.ok ?? 0} action={action} className="form">
-        <PurchaseFields recipients={recipients} />
+      <form key={`${state.ok ?? 0}-${recipient ?? ""}`} action={action} className="form">
+        <PurchaseFields recipients={recipients} recipient={recipient} />
         {state.error ? <p className="error">{state.error}</p> : null}
         <button type="submit" className="btn block" disabled={pending}>
           {pending ? "Ajout…" : "Ajouter"}

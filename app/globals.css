@@ -706,6 +706,32 @@ details[open] > summary .chevron {
   min-width: 0;
 }
 
+.add-for {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--sun);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.add-for:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.add-for:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 .group-meta {
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 14px;
