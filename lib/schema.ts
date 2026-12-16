@@ -195,4 +195,13 @@ export const SCHEMA_STATEMENTS: string[] = [
    select title, now() + seq * interval '1 millisecond'
      from first_run,
           (values ('Petite poêle à œufs', 1), ('BD Instinct d''Inoxtag – tome 3', 2)) as w (title, seq)`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-16-achat-chaussette-arthur')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, created_at)
+   select 'Arthur', 'Chaussette de Noël', 600, now() + interval '8 milliseconds'
+     from first_run`,
 ];
