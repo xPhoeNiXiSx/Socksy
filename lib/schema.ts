@@ -204,4 +204,13 @@ export const SCHEMA_STATEMENTS: string[] = [
    insert into purchases (recipient, title, price_cents, created_at)
    select 'Arthur', 'Chaussette de Noël', 600, now() + interval '8 milliseconds'
      from first_run`,
+
+  `with first_run as (
+     insert into data_migrations (id) values ('2026-12-21-achat-bombes-de-bain-parents')
+     on conflict (id) do nothing
+     returning id
+   )
+   insert into purchases (recipient, title, price_cents, created_at)
+   select 'Maman et Papa', 'Bombes de bain', 3500, now() + interval '9 milliseconds'
+     from first_run`,
 ];
