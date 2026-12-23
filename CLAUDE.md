@@ -24,13 +24,27 @@ illisible) ne sont pas concernées : elles se corrigent directement.
 ## Thème
 
 **Clair uniquement**, direction « Sticker » (proposition A des maquettes) :
-papier crème `#FFF4E4`, encre `#111111`, contours épais et ombres décalées
-sans flou. Trois couleurs franches : tomate `#FF5A36` (marque), menthe
-`#3DDC97` (action « Je l'offre »), jaune `#FFD23F` (tampons). Pas de thème
-sombre, pas de `prefers-color-scheme` à suivre. Les variables vivent dans
-`app/globals.css`, `:root` déclare `color-scheme: light`.
+encre `#111111`, contours épais et ombres décalées sans flou. Deux palettes,
+choisies selon la date par `isChristmasSeason` (`lib/countdown.ts`) et posées
+sur `<html data-season>` :
+
+- **« Toute l'année »** (par défaut) : papier lavande `#F3F0FF`, marque
+  violette `#6C4BFF` ;
+- **« Noël »** (du 1er novembre au 25 décembre) : papier crème `#FFF4E4`,
+  marque tomate `#FF5A36`, compte à rebours J-xx et textes de Noël. On la
+  garde telle quelle pour chaque fin d'année.
+
+Communes aux deux : menthe `#3DDC97` (action « Je l'offre »), jaune `#FFD23F`
+(tampons). Pas de thème sombre, pas de `prefers-color-scheme` à suivre. Les
+variables vivent dans `app/globals.css`, `:root` déclare `color-scheme: light`.
 
 Polices : Archivo Black (logo, titres, prénoms), Space Grotesk (texte).
+
+## Archives des achats
+
+Le 26 décembre, les achats du Noël passé quittent « Mes achats » pour
+`/ma-liste/achats/noel/<année>` (lecture seule). Les idées non achetées
+restent. Le rattachement se calcule depuis la date d'ajout (`christmasOf`).
 
 ## La surprise gardée
 

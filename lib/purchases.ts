@@ -1,4 +1,5 @@
 import type { GiftFields } from "@/lib/gift-form";
+import { christmasOf } from "@/lib/countdown";
 import { query } from "@/lib/db";
 
 /** Un cadeau acheté pour quelqu'un de la famille. */
@@ -9,9 +10,11 @@ export type Purchase = GiftFields & {
   giftCard: boolean;
   /** Simple idée, pas encore achetée : ne compte pas dans les totaux. */
   idea: boolean;
+  /** Date d'ajout (ou d'achat, pour une idée devenue achat). */
+  createdAt: Date;
 };
 
-export type PurchaseInput = Omit<Purchase, "id">;
+export type PurchaseInput = Omit<Purchase, "id" | "createdAt">;
 
 /** Les cadeaux d'une même personne, et ce qu'ont coûté ceux déjà achetés. */
 export type RecipientGroup = {
@@ -30,9 +33,11 @@ type PurchaseRow = {
   image_url: string | null;
   gift_card: boolean;
   idea: boolean;
+  created_at: Date | string;
 };
 
-const COLUMNS = "id, recipient, title, link, price_cents, note, image_url, gift_card, idea";
+const COLUMNS =
+  "id, recipient, title, link, price_cents, note, image_url, gift_card, idea, created_at";
 
 function toPurchase(row: PurchaseRow): Purchase {
   return {
@@ -45,6 +50,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     imageUrl: row.image_url,
     giftCard: row.gift_card,
     idea: row.idea,
+    createdAt: new Date(row.created_at),
   };
 }
 
@@ -113,10 +119,39 @@ export async function updatePurchase(
 /** L'idée devient un achat. Renvoie faux si elle n'existe plus. */
 export async function markBought(id: string): Promise<boolean> {
   const rows = await query<{ id: string }>(
-    "update purchases set idea = false where id = $1 returning id",
+    // L'achat date d'aujourd'hui : il compte pour le Noël en cours.
+    "update purchases set idea = false, created_at = now() where id = $1 returning id",
     [id],
   );
   return rows.length > 0;
+}
+
+/** Les achats d'un Noël passé, rangés dans ses archives. */
+export type ChristmasArchive = { year: number; purchases: Purchase[]; totalCents: number };
+
+/**
+ * Sépare les achats du Noël en cours de ceux des Noëls passés. Les idées,
+ * jamais achetées, restent toujours dans le Noël en cours.
+ */
+export function splitByChristmas(
+  purchases: Purchase[],
+  now: Date = new Date(),
+): { current: Purchase[]; archives: ChristmasArchive[] } {
+  const thisChristmas = christmasOf(now);
+  const current: Purchase[] = [];
+  const archives = new Map<number, ChristmasArchive>();
+  for (const purchase of purchases) {
+    const year = christmasOf(purchase.createdAt);
+    if (purchase.idea || year >= thisChristmas) {
+      current.push(purchase);
+      continue;
+    }
+    const archive = archives.get(year) ?? { year, purchases: [], totalCents: 0 };
+    archive.purchases.push(purchase);
+    archive.totalCents += purchase.priceCents ?? 0;
+    archives.set(year, archive);
+  }
+  return { current, archives: [...archives.values()].sort((a, b) => b.year - a.year) };
 }
 
 /** Les personnes notées sans cadeau, pour afficher leur groupe vide. */

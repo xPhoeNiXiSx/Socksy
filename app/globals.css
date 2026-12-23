@@ -1,33 +1,49 @@
 /* ==========================================================================
    Socksy — direction « Sticker »
-   Papier crème, encre noire, contours épais et ombres décalées sans flou,
-   comme des autocollants posés sur la page. Trois couleurs franches :
-   tomate pour la marque, menthe pour l'action « Je l'offre », jaune pour
-   les tampons. Thème clair uniquement.
+   Papier clair, encre noire, contours épais et ombres décalées sans flou,
+   comme des autocollants posés sur la page. Trois couleurs franches : une
+   couleur de marque, menthe pour l'action « Je l'offre », jaune pour les
+   tampons. Thème clair uniquement.
+
+   Deux palettes selon la date (attribut data-season sur <html>) :
+   - « Toute l'année » : papier lavande, marque violette ;
+   - « Noël » (1er novembre – 25 décembre) : papier crème, marque tomate.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  --paper: #fff4e4;
+  --paper: #f3f0ff;
   --card: #ffffff;
   --ink: #111111;
   --ink-muted: #4a4a4a;
 
-  --tomato: #ff5a36;
+  --brand: #6c4bff;
+  /* Petit texte posé sur la couleur de marque : blanc sur le violet. */
+  --on-brand: #ffffff;
   --mint: #3ddc97;
   --sun: #ffd23f;
 
   /* Envie déjà prise : papier plus sombre, contour en pointillés. */
-  --taken: #ede4d6;
-  --taken-ink: #5e5649;
-  --taken-border: #8a7f70;
+  --taken: #e4dff3;
+  --taken-ink: #575169;
+  --taken-border: #857ea0;
 
   --danger: #b42318;
 
   --stroke: 2.5px solid var(--ink);
   --pop: 4px 4px 0 var(--ink);
   --radius: 18px;
+}
+
+/* La direction de Noël, gardée pour chaque fin d'année. */
+:root[data-season="noel"] {
+  --paper: #fff4e4;
+  --brand: #ff5a36;
+  --on-brand: #111111;
+  --taken: #ede4d6;
+  --taken-ink: #5e5649;
+  --taken-border: #8a7f70;
 }
 
 * {
@@ -98,7 +114,7 @@ h2 {
 /* --- Bandeau du titre ----------------------------------------------------- */
 
 .hero {
-  background: var(--tomato);
+  background: var(--brand);
   border: var(--stroke);
   border-radius: 22px;
   box-shadow: 5px 5px 0 var(--ink);
@@ -123,6 +139,7 @@ h2 {
 .hero-kicker {
   font-size: 14px;
   font-weight: 700;
+  color: var(--on-brand);
 }
 
 .hero-title {
@@ -430,7 +447,7 @@ textarea {
 input:focus-visible,
 textarea:focus-visible,
 .btn:focus-visible {
-  outline: 3px solid var(--tomato);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -461,7 +478,7 @@ textarea:focus-visible,
 }
 
 .photo-pick:focus-within {
-  outline: 3px solid var(--tomato);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -534,7 +551,7 @@ textarea:focus-visible,
 }
 
 .priority-option:has(input:focus-visible) {
-  outline: 3px solid var(--tomato);
+  outline: 3px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -792,7 +809,7 @@ details[open] > summary .chevron {
 }
 
 .owner-nav a.on {
-  background: var(--tomato);
+  background: var(--brand);
   border-color: var(--ink);
   color: #fff;
 }
@@ -873,4 +890,23 @@ html:has(.modal[open]) {
 .modal-close:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* Archives des Noëls passés, en bas de « Mes achats ». */
+.archive-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.archive-link {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
 }

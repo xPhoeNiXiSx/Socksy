@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+
+import { isChristmasSeason } from "@/lib/countdown";
 import { Archivo_Black, Space_Grotesk } from "next/font/google";
 
 import "./globals.css";
@@ -22,16 +24,22 @@ const body = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: "Socksy",
-  description: "Les listes de Noël de la famille, et la surprise gardée.",
+  description: "Ma liste d'envies, à partager avec la famille, et la surprise gardée.",
   // Ce que iOS lit quand le site est posé sur l'écran d'accueil.
   appleWebApp: { capable: true, title: "Socksy", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#fff4e4",
-};
+// La direction dépend de la date : rien n'est figé au moment du build.
+export const dynamic = "force-dynamic";
+
+export function generateViewport(): Viewport {
+  return {
+    width: "device-width",
+    initialScale: 1,
+    // Le papier de la direction en cours (voir globals.css).
+    themeColor: isChristmasSeason() ? "#fff4e4" : "#f3f0ff",
+  };
+}
 
 export default function RootLayout({
   children,
@@ -39,7 +47,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={`${display.variable} ${body.variable}`}>
+    <html
+      lang="fr"
+      className={`${display.variable} ${body.variable}`}
+      data-season={isChristmasSeason() ? "noel" : "annee"}
+    >
       <body>{children}</body>
     </html>
   );

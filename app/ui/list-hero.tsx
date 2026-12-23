@@ -1,3 +1,5 @@
+import { isChristmasSeason } from "@/lib/countdown";
+
 import { Hero } from "./hero";
 
 /**
@@ -6,9 +8,7 @@ import { Hero } from "./hero";
  */
 export function ListHero() {
   const name = process.env.OWNER_NAME?.trim();
-  return name ? (
-    <Hero kicker="La liste de Noël de" title={name} />
-  ) : (
-    <Hero kicker="Noël" title="Ma liste" />
-  );
+  const christmas = isChristmasSeason();
+  if (name) return <Hero kicker={christmas ? "La liste de Noël de" : "La liste d'envies de"} title={name} />;
+  return <Hero kicker={christmas ? "Noël" : "Mes envies"} title="Ma liste" />;
 }

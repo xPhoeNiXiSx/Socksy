@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 
 import { PGlite } from "@electric-sql/pglite";
 
-import { daysUntilChristmas } from "../lib/countdown";
+import { christmasOf, daysUntilChristmas, isChristmasSeason } from "../lib/countdown";
 import { setQueryRunner } from "../lib/db";
 import {
   deleteStoredImage,
@@ -29,6 +29,7 @@ import {
   addRecipient,
   removeRecipient,
   markBought,
+  splitByChristmas,
   listPurchases,
   updatePurchase,
 } from "../lib/purchases";
@@ -342,6 +343,36 @@ async function main() {
   assert.equal(daysUntilChristmas(new Date("2026-12-24T12:00:00Z")), 1);
   assert.equal(daysUntilChristmas(new Date("2026-10-24T12:00:00Z")), 62);
   assert.equal(daysUntilChristmas(new Date("2026-12-26T12:00:00Z")), 364);
+
+  // Saison de Noël : du 1er novembre au 25 décembre, à l'heure de Paris.
+  assert.equal(isChristmasSeason(new Date("2026-10-31T23:30:00Z")), true); // 1er nov. à Paris (UTC+1)
+  assert.equal(isChristmasSeason(new Date("2026-10-31T12:00:00Z")), false);
+  assert.equal(isChristmasSeason(new Date("2026-12-25T12:00:00Z")), true);
+  assert.equal(isChristmasSeason(new Date("2026-12-25T23:30:00Z")), false); // 26 déc. à Paris
+  assert.equal(isChristmasSeason(new Date("2027-06-15T12:00:00Z")), false);
+  assert.equal(christmasOf(new Date("2026-12-25T12:00:00Z")), 2026);
+  assert.equal(christmasOf(new Date("2026-12-25T23:30:00Z")), 2027);
+  assert.equal(christmasOf(new Date("2027-03-01T12:00:00Z")), 2027);
+
+  // Les achats d'un Noël passé partent aux archives ; les idées restent.
+  const achat = (title: string, date: string, idea = false, priceCents: number | null = 1000) => ({
+    id: title, recipient: "Léa", title, link: null, priceCents, note: null, imageUrl: null,
+    giftCard: false, idea, createdAt: new Date(date),
+  });
+  const split = splitByChristmas(
+    [
+      achat("Livre", "2026-12-10T12:00:00Z"),
+      achat("Idée", "2026-12-10T12:00:00Z", true, null),
+      achat("Puzzle", "2027-01-05T12:00:00Z"),
+      achat("Vieux", "2025-12-01T12:00:00Z", false, 500),
+    ],
+    new Date("2027-01-10T12:00:00Z"),
+  );
+  assert.deepEqual(split.current.map((p) => p.title), ["Idée", "Puzzle"]);
+  assert.deepEqual(
+    split.archives.map((a) => [a.year, a.purchases.map((p) => p.title), a.totalCents]),
+    [[2026, ["Livre"], 1000], [2025, ["Vieux"], 500]],
+  );
 
   // --- Session ---------------------------------------------------------------
   process.env.AUTH_SECRET = "secret-de-test";

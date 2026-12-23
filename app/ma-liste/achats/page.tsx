@@ -1,7 +1,12 @@
 import Link from "next/link";
 
 import { formatCents } from "@/lib/money";
-import { groupByRecipient, listPurchases, listRecipients } from "@/lib/purchases";
+import {
+  groupByRecipient,
+  listPurchases,
+  listRecipients,
+  splitByChristmas,
+} from "@/lib/purchases";
 
 import { Hero } from "../../ui/hero";
 import { OwnerNav } from "../../ui/owner-nav";
@@ -38,7 +43,9 @@ export default async function PurchasesPage() {
 
   // Le proxy a déjà vérifié la session avant d'arriver ici.
   const [purchases, people] = await Promise.all([listPurchases(), listRecipients()]);
-  const groups = groupByRecipient(purchases, people);
+  // Les achats des Noëls passés partent dans les archives, en bas de page.
+  const { current, archives } = splitByChristmas(purchases);
+  const groups = groupByRecipient(current, people);
   const totalCents = groups.reduce((sum, group) => sum + group.totalCents, 0);
 
   return (
@@ -135,6 +142,23 @@ export default async function PurchasesPage() {
         ))
       )}
 
+      {archives.length > 0 ? (
+        <section className="group">
+          <h2 className="group-title">Archives</h2>
+          <ul className="archive-links">
+            {archives.map((archive) => (
+              <li key={archive.year}>
+                <Link href={`/ma-liste/achats/noel/${archive.year}`} className="panel archive-link">
+                  <span className="card-title">Noël {archive.year}</span>
+                  <span className="card-meta">
+                    {plural(archive.purchases.length, "cadeau", "cadeaux")} · {formatCents(archive.totalCents)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <OwnerNav active="achats" />
     </main>

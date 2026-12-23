@@ -1,18 +1,21 @@
 import Link from "next/link";
 
-import { daysUntilChristmas } from "@/lib/countdown";
+import { daysUntilChristmas, isChristmasSeason } from "@/lib/countdown";
 
 import { LogoMark } from "./logo-mark";
 
 export function TopBar() {
-  const days = daysUntilChristmas();
+  // Le compte à rebours n'a de sens qu'à l'approche de Noël.
+  const days = isChristmasSeason() ? daysUntilChristmas() : null;
   return (
     <header className="topbar">
       <Link href="/" className="logo">
         <LogoMark />
         socksy
       </Link>
-      <span className="chip">{days === 0 ? "C'est Noël !" : `J-${days}`}</span>
+      {days === null ? null : (
+        <span className="chip">{days === 0 ? "C'est Noël !" : `J-${days}`}</span>
+      )}
     </header>
   );
 }

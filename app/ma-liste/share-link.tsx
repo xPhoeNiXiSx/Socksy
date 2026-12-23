@@ -9,7 +9,7 @@ export function ShareLink({ url }: { url: string }) {
   async function share() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Ma liste de Noël", url });
+        await navigator.share({ title: "Ma liste d'envies", url });
         return;
       } catch {
         // Partage annulé : on retombe sur la copie.

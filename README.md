@@ -26,6 +26,8 @@ par `/images/<id>`. Rien d'autre à configurer.
 
 - **`/ma-liste/achats`** — privé : les cadeaux achetés pour la famille,
   groupés par personne, avec les totaux.
+- **`/ma-liste/achats/noel/<année>`** — privé : les achats d'un Noël passé,
+  archivés le 26 décembre (lecture seule).
 
 ## Développement
 
