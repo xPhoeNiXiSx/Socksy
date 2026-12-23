@@ -18,15 +18,16 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count > 1 ? "s" : ""}`;
+/** « 1 cadeau », « 2 cadeaux » : le pluriel est donné en entier. */
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count > 1 ? many : one}`;
 }
 
 /** « 2 cadeaux · 1 idée » : ce qui est acheté, puis les idées. */
 function groupCount(purchases: { idea: boolean }[]): string {
   const ideas = purchases.filter((purchase) => purchase.idea).length;
   const bought = purchases.length - ideas;
-  return [bought ? plural(bought, "cadeau") : "", ideas ? plural(ideas, "idée") : ""]
+  return [bought ? plural(bought, "cadeau", "cadeaux") : "", ideas ? plural(ideas, "idée", "idées") : ""]
     .filter(Boolean)
     .join(" · ");
 }
